@@ -246,7 +246,7 @@ let QUESTIONS = SEED_QUESTIONS.slice();
 function applyBankOverrides(records){
   const map=new Map(SEED_QUESTIONS.map(q=>[q.id,q]));
   (records||[]).forEach(rec=>{
-    if(!rec||!rec.id||!map.has(rec.id)) return;   // only override seed questions; ignore foreign records (e.g. from the cloned screening sheet)
+    if(!rec||!rec.id) return;   // apply every backend record: this Maritime-English-only sheet holds only admin edits/additions
     if(rec.deleted) map.delete(rec.id);
     else if(rec.data) map.set(rec.id, rec.data);
   });
@@ -753,7 +753,7 @@ function resetCandidate(){if(state.timerId){clearInterval(state.timerId);state.t
 // ===========================================================================
 function renderAdmin(){
   if(!state.adminToken)return renderAdminLogin();
-  const nav=[['overview','Overview','fa-gauge'],['access','Access','fa-id-card'],['results','Results','fa-chart-column'],['alerts','Proctor Alerts','fa-user-shield']];
+  const nav=[['overview','Overview','fa-gauge'],['bank','Question Bank','fa-database'],['access','Access','fa-id-card'],['results','Results','fa-chart-column'],['alerts','Proctor Alerts','fa-user-shield']];
   if(state.adminRole==='super')nav.push(['admins','Admins','fa-user-gear']);
   const allowed=nav.map(n=>n[0]);
   const v=allowed.includes(state.view)?state.view:'overview';
@@ -842,35 +842,31 @@ function renderCombinations(){
     <p class="hint">&#10003; both banks ready &middot; &#9680; one bank present &middot; &middot; neither yet. Common bank (${bankCount('common')} Q) applies to all.</p>`;
 }
 function renderBank(){
-  const f=state.filter;
+  const f=state.filter, dv=f.div||'all';
+  const DIVS=[['common','Common'],['deck','Deck'],['engine','Engine'],['catering','Catering']];
+  const divLabel=id=>{const d=DIVS.find(x=>x[0]===id);return d?d[1]:id;};
   let qs=QUESTIONS.slice();
-  if(f.bank!=='all')qs=qs.filter(q=>q.bank===f.bank);
-  if(f.rank!=='all')qs=qs.filter(q=>q.rank===f.rank);
-  if(f.vessel!=='all')qs=qs.filter(q=>q.vessel===f.vessel);
-  const notice=SCREENING_APPS_SCRIPT_URL?'':'<div class="banner warn" style="margin-bottom:14px"><i class="fas fa-triangle-exclamation"></i><div>The backend is not connected yet, so edits here are not saved. Deploy the screening Apps Script and set <code>SCREENING_APPS_SCRIPT_URL</code> to make changes persist.</div></div>';
+  if(dv!=='all')qs=qs.filter(q=>q.div===dv);
+  const notice=SCREENING_APPS_SCRIPT_URL?'':'<div class="banner warn" style="margin-bottom:14px"><i class="fas fa-triangle-exclamation"></i><div>Backend not connected, so edits here are not saved.</div></div>';
   return `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
-      <div><h1 class="page-title">Question Bank</h1><p class="page-sub">${QUESTIONS.length} questions in effective bank &middot; showing ${qs.length}.</p></div>
+      <div><h1 class="page-title">Question Bank</h1><p class="page-sub">${QUESTIONS.length} questions &middot; showing ${qs.length}. Each plays an audio-visual clip; the four options are spoken in the clip.</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-secondary" onclick="openBulkUpload()"><i class="fas fa-file-arrow-up"></i> Bulk upload</button>
         <button class="btn btn-primary" onclick="openQuestionEditor()"><i class="fas fa-plus"></i> Add question</button>
       </div>
     </div>
     ${notice}
     <div class="filters">
-      <select onchange="setFilter('bank',this.value)"><option value="all"${f.bank==='all'?' selected':''}>All banks</option><option value="common"${f.bank==='common'?' selected':''}>Common</option><option value="rank"${f.bank==='rank'?' selected':''}>Rank-specific</option><option value="vessel"${f.bank==='vessel'?' selected':''}>Vessel-specific</option></select>
-      <select onchange="setFilter('rank',this.value)"><option value="all">All ranks</option>${RANKS.map(r=>`<option value="${esc(r.id)}"${f.rank===r.id?' selected':''}>${esc(r.id)}</option>`).join('')}</select>
-      <select onchange="setFilter('vessel',this.value)"><option value="all">All vessels</option>${VESSELS.map(v=>`<option value="${esc(v)}"${f.vessel===v?' selected':''}>${esc(v)}</option>`).join('')}</select>
+      <select onchange="setFilter('div',this.value)"><option value="all"${dv==='all'?' selected':''}>All divisions</option>${DIVS.map(([k,l])=>`<option value="${k}"${dv===k?' selected':''}>${l}</option>`).join('')}</select>
     </div>
-    ${qs.slice(0,60).map(q=>`<div class="qrow">
-      <div style="display:flex;justify-content:space-between;gap:10px"><div class="qh">${esc(q.q)}</div>
+    ${qs.slice(0,120).map(q=>`<div class="qrow">
+      <div style="display:flex;justify-content:space-between;gap:10px"><div class="qh">${q.q?esc(q.q):'<span class="muted">(no on-screen text)</span>'}</div>
         <div style="display:flex;gap:6px;flex-shrink:0">
           <button class="btn btn-secondary" style="padding:5px 9px" title="Edit" onclick="openQuestionEditor('${esc(q.id)}')"><i class="fas fa-pen"></i></button>
           <button class="btn btn-secondary" style="padding:5px 9px" title="Delete" onclick="deleteQuestionAdmin('${esc(q.id)}')"><i class="fas fa-trash"></i></button>
         </div></div>
-      ${q.options.map((o,oi)=>`<div class="qo ${oi===q.correct?'correct':''}">${esc(o)}</div>`).join('')}
-      <div class="qmeta"><span class="pill ${String(q.difficulty||'').toLowerCase()}">${esc(q.difficulty||'')}</span><span>${esc(q.id)}</span><span>${esc(q.topic||'')}</span>${q.rank?`<span>&middot; ${esc(q.rank)}</span>`:''}${q.vessel?`<span>&middot; ${esc(q.vessel)}</span>`:''}</div>
+      <div class="qmeta"><span class="pill ready">${esc(q.id)}</span><span>${esc(divLabel(q.div))}</span><span>Answer: <b>${esc(q.answer||'?')}</b></span><span><i class="fas fa-video"></i> ${q.clip?esc(q.clip):'&mdash;'}</span></div>
     </div>`).join('')}
-    ${qs.length>60?`<p class="hint">Showing first 60 of ${qs.length}. Use filters to narrow.</p>`:''}`;
+    ${qs.length>120?`<p class="hint">Showing first 120 of ${qs.length}. Use the division filter to narrow.</p>`:''}`;
 }
 // ---- Admin question management (add / edit / delete / bulk) -----------------
 function upsertLocal(q){const i=QUESTIONS.findIndex(x=>x.id===q.id);if(i>=0)QUESTIONS[i]=q;else QUESTIONS.push(q);}
@@ -879,43 +875,30 @@ function closeModal(){$('modal').innerHTML='';}
 
 function openQuestionEditor(id){
   const q=id?QUESTIONS.find(x=>x.id===id):null;
-  const d=q||{id:'',bank:'rank',rank:'',vessel:'',topic:'',q:'',options:['','','',''],correct:0,difficulty:'Intermediate',ref:'',explanation:''};
-  const diffs=['Basic','Intermediate','Advanced'];
+  const d=q||{id:'',div:'common',q:'',answer:'A',clip:''};
+  const DIVS=[['common','Common (all personnel)'],['deck','Deck'],['engine','Engine'],['catering','Catering']];
   $('modal').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">
     <h2>${id?'Edit question':'Add question'}</h2>
-    <p style="color:var(--text2);font-size:13px;margin-bottom:16px">Single-best-answer MCQ. Mark the correct option with the radio on its left.</p>
+    <p style="color:var(--text2);font-size:13px;margin-bottom:16px">The four options are spoken in the clip, so only the correct letter is stored here. A new or renamed clip must be bundled into the app (clips/) and the module republished before it will play.</p>
     <div class="grid2">
-      <div class="form-group"><label>Question ID</label><input id="qf_id" value="${esc(d.id)}" ${id?'readonly':''} placeholder="e.g. DECK-MASTER-041"></div>
-      <div class="form-group"><label>Bank</label><select id="qf_bank"><option value="common"${d.bank==='common'?' selected':''}>Common</option><option value="rank"${d.bank==='rank'?' selected':''}>Rank-specific</option><option value="vessel"${d.bank==='vessel'?' selected':''}>Vessel-specific</option></select></div>
-      <div class="form-group"><label>Rank (if rank bank)</label><select id="qf_rank"><option value="">&mdash;</option>${RANKS.map(r=>`<option value="${esc(r.id)}"${d.rank===r.id?' selected':''}>${esc(r.id)}</option>`).join('')}</select></div>
-      <div class="form-group"><label>Vessel (if vessel bank)</label><select id="qf_vessel"><option value="">&mdash;</option>${VESSELS.map(v=>`<option value="${esc(v)}"${d.vessel===v?' selected':''}>${esc(v)}</option>`).join('')}</select></div>
-      <div class="form-group"><label>Topic</label><input id="qf_topic" value="${esc(d.topic||'')}"></div>
-      <div class="form-group"><label>Difficulty</label><select id="qf_diff">${diffs.map(x=>`<option${d.difficulty===x?' selected':''}>${x}</option>`).join('')}</select></div>
-      <div class="form-group"><label>Dept (ratings' Basic vessel Qs)</label><select id="qf_dept"><option value=""${!d.dept?' selected':''}>&mdash; (officer / n/a)</option>${['deck','engine','catering'].map(x=>`<option value="${x}"${d.dept===x?' selected':''}>${x}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Question ID</label><input id="qf_id" value="${esc(d.id)}" ${id?'readonly':''} placeholder="e.g. COM-21"></div>
+      <div class="form-group"><label>Division</label><select id="qf_div">${DIVS.map(([k,l])=>`<option value="${k}"${d.div===k?' selected':''}>${l}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Correct answer</label><select id="qf_ans">${['A','B','C','D'].map(x=>`<option${d.answer===x?' selected':''}>${x}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Clip file</label><input id="qf_clip" value="${esc(d.clip||'')}" placeholder="e.g. COM-21_Ver_1.mp4"></div>
     </div>
-    <div class="form-group"><label>Question</label><textarea id="qf_q">${esc(d.q)}</textarea></div>
-    <div class="form-group"><label>Options (select the correct one)</label>
-      ${[0,1,2,3].map(i=>`<div class="opt-edit"><input type="radio" name="qf_correct" value="${i}" ${d.correct===i?'checked':''}><span class="muted" style="width:12px">${'ABCD'[i]}</span><input type="text" id="qf_o${i}" value="${esc(d.options[i]||'')}" placeholder="Option ${'ABCD'[i]}"></div>`).join('')}
-    </div>
-    <div class="form-group"><label>Reference</label><input id="qf_ref" value="${esc(d.ref||'')}"></div>
-    <div class="form-group"><label>Explanation</label><textarea id="qf_expl">${esc(d.explanation||'')}</textarea></div>
+    <div class="form-group"><label>On-screen question text (optional)</label><textarea id="qf_q">${esc(d.q||'')}</textarea></div>
     <div class="modal-actions"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveQuestionForm()">Save question</button></div>
   </div></div>`;
 }
 function saveQuestionForm(){
   const id=$('qf_id').value.trim();
-  const bank=$('qf_bank').value, rank=$('qf_rank').value, vessel=$('qf_vessel').value;
-  const q=$('qf_q').value.trim();
-  const options=[0,1,2,3].map(i=>$('qf_o'+i).value.trim());
-  const sel=document.querySelector('input[name=qf_correct]:checked');
-  const correct=sel?Number(sel.value):-1;
-  if(!id||!q||options.some(o=>!o)||correct<0){alert('Fill the ID, question, all four options, and mark the correct one.');return;}
-  if(bank==='rank'&&!rank){alert('Choose the rank for a rank-specific question.');return;}
-  if(bank==='vessel'&&!vessel){alert('Choose the vessel for a vessel-specific question.');return;}
-  const obj={id,bank,rank:bank==='rank'?rank:'',vessel:bank==='vessel'?vessel:'',
-    dept:bank==='vessel'?$('qf_dept').value:'',
-    topic:$('qf_topic').value.trim(),subtopic:'',q,options,correct,
-    difficulty:$('qf_diff').value,ref:$('qf_ref').value.trim(),explanation:$('qf_expl').value.trim()};
+  const div=$('qf_div').value, answer=$('qf_ans').value;
+  const qtext=$('qf_q').value.trim();
+  let clip=$('qf_clip').value.trim();
+  if(!id){alert('Enter a Question ID.');return;}
+  if(!['A','B','C','D'].includes(answer)){alert('Choose the correct answer (A\u2013D).');return;}
+  if(!clip)clip=id+'_Ver_1.mp4';                       // default to the standard clip name
+  const obj={id,div,q:qtext,answer,clip};
   apiCall('saveQuestion',{id,data:JSON.stringify(obj)}).catch(()=>{});
   upsertLocal(obj); closeModal(); render();
 }
