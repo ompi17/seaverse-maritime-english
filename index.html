@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seaverse Maritime English</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --navy:#1E3A76;--navy-dark:#152B5A;--accent:#2563EB;--accent-hover:#1D4ED8;
+  --cream:#F3F4F6;--white:#FFFFFF;--muted:#6B7280;--border:#E5E7EB;
+  --bg:var(--cream);--surface:var(--white);--elevated:#FFFFFF;--text:#0F1729;--text2:var(--muted);
+  --header-bg:var(--surface);
+  --green:#16A34A;--red:#DC2626;--amber:#D97706;
+  --font-b:'Inter',system-ui,sans-serif;--font-logo:'Poppins','Inter',system-ui,sans-serif;
+  --r-sm:6px;--r-md:10px;--r-lg:16px;color-scheme:light;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F172A;--surface:#172035;--elevated:#1D2D3F;--text:#F8FAFC;--text2:#94A3B8;--border:#1E293B;--cream:#0F172A;
+  --navy:#5B8DEF;--muted:#94A3B8;color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0F172A;--surface:#172035;--elevated:#1D2D3F;--text:#F8FAFC;--text2:#94A3B8;--border:#1E293B;--cream:#0F172A;
+  --navy:#5B8DEF;--muted:#94A3B8;color-scheme:dark;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{font-family:var(--font-b);color:var(--text);background:var(--bg);display:flex;flex-direction:column;min-height:100vh;}
+
+.header{display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:56px;background:var(--header-bg);color:var(--text);border-bottom:1px solid var(--border);flex-shrink:0;z-index:100;}
+.header .logo{display:flex;align-items:center;gap:9px;}
+.header .logo .brand{font-family:var(--font-logo);font-size:22px;font-weight:600;color:var(--text);letter-spacing:0;}
+.header .logo .sub{font-size:12.5px;font-weight:500;color:var(--text2);letter-spacing:.01em;padding-left:9px;border-left:1px solid var(--border);}
+.header .right{display:flex;align-items:center;gap:8px;}
+.theme-btn{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--border);color:var(--text2);font:600 12px var(--font-b);padding:6px 11px;border-radius:16px;cursor:pointer;transition:.15s;}
+.theme-btn:hover{color:var(--text);border-color:var(--text2);}
+.theme-btn i{font-size:13px;}
+.mode-toggle{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:3px;}
+.mode-toggle button{background:none;border:none;color:var(--text2);font:600 11px var(--font-b);padding:5px 12px;border-radius:16px;cursor:pointer;transition:.15s;}
+.mode-toggle button.active{background:var(--accent);color:#fff;}
+
+.app-body{display:flex;flex:1;overflow:hidden;min-height:0;}
+.sidebar{width:230px;background:var(--surface);border-right:1px solid var(--border);padding:16px 0;overflow-y:auto;flex-shrink:0;}
+.sidebar .section-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);padding:12px 20px 6px;}
+.sidebar a{display:flex;align-items:center;gap:10px;padding:9px 20px;font-size:13px;color:var(--text);cursor:pointer;transition:.15s;text-decoration:none;}
+.sidebar a:hover{background:rgba(37,99,235,.05);}
+.sidebar a.active{background:rgba(37,99,235,.08);color:var(--accent);font-weight:600;}
+.sidebar a i{width:18px;text-align:center;font-size:14px;}
+.main{flex:1;overflow-y:auto;padding:28px 32px;min-width:0;}
+
+h1.page-title{font-size:26px;font-weight:700;margin-bottom:2px;}
+p.page-sub{color:var(--text2);font-size:14px;margin-bottom:22px;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:24px;margin-bottom:20px;}
+.card h2{font-size:18px;font-weight:700;margin-bottom:4px;}
+.card p.desc{color:var(--text2);font-size:13px;margin-bottom:16px;}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:20px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:20px;display:flex;align-items:center;gap:16px;}
+.stat-card .icon-wrap{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:18px;flex-shrink:0;}
+.icon-wrap.blue{background:rgba(37,99,235,.12);color:var(--accent);}
+.icon-wrap.green{background:rgba(22,163,74,.12);color:var(--green);}
+.icon-wrap.amber{background:rgba(217,119,6,.12);color:var(--amber);}
+.icon-wrap.red{background:rgba(220,38,38,.1);color:var(--red);}
+.stat-card .num{font-size:24px;font-weight:700;}
+.stat-card .label{font-size:12px;color:var(--text2);margin-top:2px;}
+
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead th{text-align:left;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);padding:10px 12px;border-bottom:2px solid var(--border);}
+tbody td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.pill{display:inline-block;padding:3px 9px;border-radius:12px;font-size:11px;font-weight:600;}
+.pill.ready{background:rgba(22,163,74,.12);color:var(--green);}
+.pill.partial{background:rgba(217,119,6,.12);color:var(--amber);}
+.pill.pending{background:rgba(107,114,128,.12);color:var(--text2);}
+.pill.basic{background:rgba(22,163,74,.12);color:var(--green);}
+.pill.intermediate{background:rgba(37,99,235,.12);color:var(--accent);}
+.pill.advanced{background:rgba(217,119,6,.12);color:var(--amber);}
+
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:var(--r-sm);font:600 14px var(--font-b);cursor:pointer;border:none;transition:.15s;}
+.btn-primary{background:var(--accent);color:#fff;}.btn-primary:hover{background:var(--accent-hover);}
+.btn-secondary{background:var(--surface);color:var(--text);border:1px solid var(--border);}.btn-secondary:hover{background:var(--bg);}
+.btn-lg{padding:13px 26px;font-size:15px;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:12px;font-weight:600;margin-bottom:5px;color:var(--text2);}
+.form-group input,.form-group select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r-sm);font:400 14px var(--font-b);color:var(--text);background:var(--surface);outline:none;transition:.15s;}
+.form-group input:focus,.form-group select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.hint{font-size:12px;color:var(--text2);margin-top:6px;}
+.radio-row{display:flex;gap:8px;margin-bottom:12px;}
+.radio-row button{flex:1;padding:10px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);color:var(--text);font:600 13px var(--font-b);cursor:pointer;transition:.15s;}
+.radio-row button.active{border-color:var(--accent);background:rgba(37,99,235,.08);color:var(--accent);}
+
+.centered{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto;}
+.panel{width:100%;max-width:440px;}
+.panel.wide{max-width:720px;}
+.login-logo{text-align:center;font-family:var(--font-logo);font-size:28px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.login-tag{text-align:center;color:var(--text2);font-size:13px;margin-bottom:22px;}
+
+.assess{flex:1;display:flex;flex-direction:column;min-height:0;}
+.assess-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;}
+.assess-top .meta{font-size:13px;color:var(--text2);}
+.assess-top .meta b{color:var(--text);}
+.progress-bar{flex:1;max-width:340px;height:7px;background:var(--border);border-radius:4px;overflow:hidden;}
+.progress-bar .fill{height:100%;background:var(--accent);border-radius:4px;transition:width .25s;}
+.assess-body{flex:1;overflow-y:auto;padding:32px;display:flex;justify-content:center;}
+.q-wrap{width:100%;max-width:720px;}
+.q-tag{display:flex;gap:8px;align-items:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-bottom:10px;flex-wrap:wrap;}
+.q-text{font-size:18px;font-weight:600;line-height:1.5;margin-bottom:22px;}
+.opt{display:flex;align-items:flex-start;gap:13px;padding:15px 17px;border:2px solid var(--border);border-radius:var(--r-md);cursor:pointer;transition:.12s;margin-bottom:11px;font-size:14px;line-height:1.45;}
+.opt:hover{border-color:var(--accent);background:rgba(37,99,235,.03);}
+.opt.selected{border-color:var(--accent);background:rgba(37,99,235,.08);}
+.opt .mark{width:22px;height:22px;border:2px solid var(--border);border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:1px;}
+.opt.selected .mark{border-color:var(--accent);background:var(--accent);color:#fff;}
+.assess-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0;}
+
+.score-ring{width:150px;height:150px;margin:0 auto 18px;position:relative;}
+.score-ring .val{position:absolute;display:grid;place-items:center;font-size:32px;font-weight:700;}
+.result-verdict{text-align:center;font-size:20px;font-weight:700;margin-bottom:6px;}
+.result-verdict.pass{color:var(--green);}.result-verdict.fail{color:var(--red);}
+.breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0;}
+.breakdown .b{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-md);padding:14px;text-align:center;}
+.breakdown .b .n{font-size:20px;font-weight:700;}
+.breakdown .b .l{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-top:2px;}
+
+.banner{padding:12px 16px;border-radius:var(--r-md);font-size:13px;margin-bottom:18px;border:1px solid;display:flex;gap:9px;align-items:flex-start;}
+.banner.warn{background:rgba(217,119,6,.08);border-color:rgba(217,119,6,.3);color:var(--amber);}
+.banner.info{background:rgba(37,99,235,.06);border-color:rgba(37,99,235,.25);color:var(--accent);}
+.muted{color:var(--text2);}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
+.filters select{padding:8px 10px;border:1px solid var(--border);border-radius:var(--r-sm);font:500 13px var(--font-b);background:var(--surface);color:var(--text);}
+.qrow{border:1px solid var(--border);border-radius:var(--r-md);padding:14px 16px;margin-bottom:10px;}
+.qrow .qh{font-size:13px;font-weight:600;margin-bottom:8px;}
+.qrow .qo{font-size:12.5px;color:var(--text2);padding:4px 0 4px 18px;position:relative;}
+.qrow .qo.correct{color:var(--green);font-weight:600;}
+.qrow .qo.correct::before{content:'\2713';position:absolute;left:0;}
+.qrow .qmeta{font-size:11px;color:var(--text2);margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;z-index:300;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:24px;width:100%;max-width:620px;box-shadow:0 20px 50px rgba(0,0,0,.25);}
+.modal h2{font-size:18px;font-weight:700;margin-bottom:4px;}
+.modal .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.modal textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r-sm);font:400 14px var(--font-b);color:var(--text);background:var(--surface);resize:vertical;min-height:62px;}
+.opt-edit{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.opt-edit input[type=radio]{width:18px;height:18px;flex-shrink:0;accent-color:var(--accent);}
+.opt-edit input[type=text]{flex:1;}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo"><span class="brand">seaverse</span><span class="sub">Maritime English</span></div>
+  <div class="right">
+    <button onclick="toggleTheme()" id="themeToggle" class="theme-btn" title="Theme"><i class="fas fa-circle-half-stroke"></i><span>Auto</span></button>
+    <div class="mode-toggle" id="modeToggle">
+      <button onclick="setMode('candidate')" id="modeCandidate" class="active">Candidate</button>
+      <button onclick="setMode('admin')" id="modeAdmin">Admin</button>
+    </div>
+  </div>
+</div>
+
+<div id="root" style="flex:1;display:flex;flex-direction:column;min-height:0;"></div>
+<div id="modal"></div>
+
+<script>
+// ============================================================
+//  SEAVERSE SEAFARER SCREENING TEST  (separate instance)
+//  Access & LMS-launch mirror the PJF engine; its own DB.
+// ============================================================
+// Backend (new Apps Script + Sheet) — leave blank until deployed.
+// While blank the app runs locally: enrol, assess and score work;
+// results simply are not synced to the screening DB.
+const SCREENING_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzS-eP9nfaOHWuVqZOgaOlh21x0_-2bXwngsNCazBIq1cGANNWRq1DQhcAjzOT4u3JPDg/exec';
+
+// Build id — rewritten on every publish by publish_screening.sh, kept in step
+// with the deployed screening/version.json. Lets a stale tab self-update.
+const APP_VERSION = '20261218-101624';
+(function(){ // if a newer build is deployed, reload this (possibly cached) tab to it, once
+  try{
+    fetch('version.json?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(d){
+        if(!d||!d.v||d.v===APP_VERSION)return;
+        var p=new URLSearchParams(location.search);
+        if(p.get('v')===d.v)return;                 // already on this build's URL — don't loop
+        p.set('v',d.v);                             // new URL key forces a fresh fetch past the CDN cache
+        location.replace(location.pathname+'?'+p.toString()+location.hash);
+      }).catch(function(){});                        // offline / no version.json — run normally
+  }catch(e){}
+})();
+
+const PASS_MARK = 70;                                // % to pass — tune here
+// Test size by rank tier (total questions per paper), split ~30% common / 40% rank / 30% vessel.
+const COMPOSITION_BY_TIER = {
+  senior:  {total:40, common:12, rank:16, vessel:12}, // Master, C/O, C/E, 2/E
+  junior:  {total:30, common:9,  rank:12, vessel:9},  // 2/O, 3/O, 3/E, 4/E, ETO
+  ratings: {total:25, common:8,  rank:10, vessel:7}   // deck/engine ratings + catering
+};
+const TIER_LABEL = {senior:'Senior officer', junior:'Junior officer', ratings:'Rating'};
+
+const RANKS = [
+  {id:'Master',dept:'Deck',tier:'senior'},{id:'Chief Officer',dept:'Deck',tier:'senior'},
+  {id:'Second Officer',dept:'Deck',tier:'junior'},{id:'Third Officer',dept:'Deck',tier:'junior'},
+  {id:'Bosun',dept:'Deck',tier:'ratings'},{id:'Able Seafarer Deck (AB)',dept:'Deck',tier:'ratings'},
+  {id:'Ordinary Seafarer (OS)',dept:'Deck',tier:'ratings'},
+  {id:'Chief Engineer',dept:'Engine',tier:'senior'},{id:'Second Engineer',dept:'Engine',tier:'senior'},
+  {id:'Third Engineer',dept:'Engine',tier:'junior'},{id:'Fourth Engineer',dept:'Engine',tier:'junior'},
+  {id:'ETO',dept:'Engine',tier:'junior'},
+  {id:'Motorman / Oiler',dept:'Engine',tier:'ratings'},{id:'Fitter',dept:'Engine',tier:'ratings'},{id:'Wiper',dept:'Engine',tier:'ratings'},
+  {id:'Chief Cook',dept:'Catering',tier:'ratings'},{id:'Cook',dept:'Catering',tier:'ratings'},{id:'Steward',dept:'Catering',tier:'ratings'}
+];
+function rankTier(rankId){const r=RANKS.find(x=>x.id===rankId);return r?r.tier:'ratings';}
+function tierComp(rankId){return COMPOSITION_BY_TIER[rankTier(rankId)];}
+const PER_TEST = {common:10, division:10};           // 10 random Common + 10 random from the seafarer's division
+const CLIPS_BASE = 'clips/';                               // '' = clips beside the html (local); 'clips/' once bundled in the repo
+const MAX_REPLAYS = 2;                               // replays allowed per clip before answering
+const DIVISIONS = [{id:'deck',label:'Deck (Navigation)'},{id:'engine',label:'Engine'},{id:'catering',label:'Catering'}];
+const READY_DIVS = {deck:1};                         // shortcut: only divisions whose clips are bundled; add engine/catering when rendered
+const VESSELS = ['Oil Tanker','Chemical Tanker','Product Tanker','LNG Carrier','LPG Carrier','Container Vessel','Bulk Carrier','General Cargo Vessel','Heavy Lift Vessel','Offshore Supply Vessel (PSV)','AHTS'];
+
+// Question bank (common + rank + vessel). Grows as banks are added.
+const SEED_QUESTIONS = [{"id": "COM-01", "div": "common", "q": "What should you do?", "answer": "B", "clip": "COM-01_Ver_1.mp4"}, {"id": "COM-02", "div": "common", "q": "Which gear should you take with you?", "answer": "A", "clip": "COM-02_Ver_1.mp4"}, {"id": "COM-03", "div": "common", "q": "Where can you find this information?", "answer": "C", "clip": "COM-03_Ver_1.mp4"}, {"id": "COM-04", "div": "common", "q": "What should you do?", "answer": "D", "clip": "COM-04_Ver_1.mp4"}, {"id": "COM-05", "div": "common", "q": "What should you do?", "answer": "A", "clip": "COM-05_Ver_1.mp4"}, {"id": "COM-06", "div": "common", "q": "What should you do first?", "answer": "D", "clip": "COM-06_Ver_1.mp4"}, {"id": "COM-07", "div": "common", "q": "What should you do?", "answer": "C", "clip": "COM-07_Ver_1.mp4"}, {"id": "COM-08", "div": "common", "q": "Which extinguisher should you use?", "answer": "B", "clip": "COM-08_Ver_1.mp4"}, {"id": "COM-09", "div": "common", "q": "Where are you allowed to smoke?", "answer": "D", "clip": "COM-09_Ver_1.mp4"}, {"id": "COM-10", "div": "common", "q": "What should you do?", "answer": "A", "clip": "COM-10_Ver_1.mp4"}, {"id": "COM-11", "div": "common", "q": "Where should you put the bottle?", "answer": "B", "clip": "COM-11_Ver_1.mp4"}, {"id": "COM-12", "div": "common", "q": "What should you do first?", "answer": "C", "clip": "COM-12_Ver_1.mp4"}, {"id": "COM-13", "div": "common", "q": "What should you do?", "answer": "D", "clip": "COM-13_Ver_1.mp4"}, {"id": "COM-14", "div": "common", "q": "What should you do?", "answer": "C", "clip": "COM-14_Ver_1.mp4"}, {"id": "COM-15", "div": "common", "q": "What should you do with the empty cans?", "answer": "A", "clip": "COM-15_Ver_1.mp4"}, {"id": "COM-16", "div": "common", "q": "How can you help to save water?", "answer": "B", "clip": "COM-16_Ver_1.mp4"}, {"id": "COM-17", "div": "common", "q": "When should you complete the entry checklist?", "answer": "B", "clip": "COM-17_Ver_1.mp4"}, {"id": "COM-18", "div": "common", "q": "Which one should you follow?", "answer": "D", "clip": "COM-18_Ver_1.mp4"}, {"id": "COM-19", "div": "common", "q": "What should you do?", "answer": "A", "clip": "COM-19_Ver_1.mp4"}, {"id": "COM-20", "div": "common", "q": "What should you do?", "answer": "C", "clip": "COM-20_Ver_1.mp4"}, {"id": "NAV-01", "div": "deck", "q": "What should you do?", "answer": "C", "clip": "NAV-01_Ver_1.mp4"}, {"id": "NAV-02", "div": "deck", "q": "What should you do?", "answer": "B", "clip": "NAV-02_Ver_1.mp4"}, {"id": "NAV-03", "div": "deck", "q": "What should you do?", "answer": "A", "clip": "NAV-03_Ver_1.mp4"}, {"id": "NAV-04", "div": "deck", "q": "How should you report it?", "answer": "D", "clip": "NAV-04_Ver_1.mp4"}, {"id": "NAV-05", "div": "deck", "q": "Why is this dangerous?", "answer": "B", "clip": "NAV-05_Ver_1.mp4"}, {"id": "NAV-06", "div": "deck", "q": "What does it mean?", "answer": "C", "clip": "NAV-06_Ver_1.mp4"}, {"id": "NAV-07", "div": "deck", "q": "What should you do?", "answer": "D", "clip": "NAV-07_Ver_1.mp4"}, {"id": "NAV-08", "div": "deck", "q": "What should you do?", "answer": "A", "clip": "NAV-08_Ver_1.mp4"}, {"id": "NAV-09", "div": "deck", "q": "What should you do?", "answer": "D", "clip": "NAV-09_Ver_1.mp4"}, {"id": "NAV-10", "div": "deck", "q": "What should you do?", "answer": "A", "clip": "NAV-10_Ver_1.mp4"}, {"id": "NAV-11", "div": "deck", "q": "What should be done?", "answer": "A", "clip": "NAV-11_Ver_1.mp4"}, {"id": "NAV-12", "div": "deck", "q": "What should the anchor team do?", "answer": "C", "clip": "NAV-12_Ver_1.mp4"}, {"id": "NAV-13", "div": "deck", "q": "What should you do?", "answer": "B", "clip": "NAV-13_Ver_1.mp4"}, {"id": "NAV-14", "div": "deck", "q": "Who must know about this immediately?", "answer": "D", "clip": "NAV-14_Ver_1.mp4"}, {"id": "NAV-15", "div": "deck", "q": "What should you do?", "answer": "A", "clip": "NAV-15_Ver_1.mp4"}, {"id": "NAV-16", "div": "deck", "q": "What should be done?", "answer": "C", "clip": "NAV-16_Ver_1.mp4"}, {"id": "NAV-17", "div": "deck", "q": "What is the problem?", "answer": "B", "clip": "NAV-17_Ver_1.mp4"}, {"id": "NAV-18", "div": "deck", "q": "What should you do?", "answer": "D", "clip": "NAV-18_Ver_1.mp4"}, {"id": "NAV-19", "div": "deck", "q": "What should you do?", "answer": "C", "clip": "NAV-19_Ver_1.mp4"}, {"id": "NAV-20", "div": "deck", "q": "What should you do?", "answer": "B", "clip": "NAV-20_Ver_1.mp4"}, {"id": "ENG-01", "div": "engine", "q": "What can happen if nobody acts?", "answer": "A", "clip": "ENG-01_Ver_1.mp4"}, {"id": "ENG-02", "div": "engine", "q": "What does this tell you?", "answer": "D", "clip": "ENG-02_Ver_1.mp4"}, {"id": "ENG-03", "div": "engine", "q": "What should you do?", "answer": "B", "clip": "ENG-03_Ver_1.mp4"}, {"id": "ENG-04", "div": "engine", "q": "What is the ship going to do?", "answer": "C", "clip": "ENG-04_Ver_1.mp4"}, {"id": "ENG-05", "div": "engine", "q": "What should you do?", "answer": "C", "clip": "ENG-05_Ver_1.mp4"}, {"id": "ENG-06", "div": "engine", "q": "What should you do?", "answer": "A", "clip": "ENG-06_Ver_1.mp4"}, {"id": "ENG-07", "div": "engine", "q": "What will probably happen to the job?", "answer": "B", "clip": "ENG-07_Ver_1.mp4"}, {"id": "ENG-08", "div": "engine", "q": "What must you do first?", "answer": "D", "clip": "ENG-08_Ver_1.mp4"}, {"id": "ENG-09", "div": "engine", "q": "What should you do?", "answer": "B", "clip": "ENG-09_Ver_1.mp4"}, {"id": "ENG-10", "div": "engine", "q": "What may be the cause?", "answer": "C", "clip": "ENG-10_Ver_1.mp4"}, {"id": "ENG-11", "div": "engine", "q": "What should you do?", "answer": "D", "clip": "ENG-11_Ver_1.mp4"}, {"id": "ENG-12", "div": "engine", "q": "What should you do first?", "answer": "A", "clip": "ENG-12_Ver_1.mp4"}, {"id": "ENG-13", "div": "engine", "q": "What does this tell you?", "answer": "A", "clip": "ENG-13_Ver_1.mp4"}, {"id": "ENG-14", "div": "engine", "q": "What should you do?", "answer": "C", "clip": "ENG-14_Ver_1.mp4"}, {"id": "ENG-15", "div": "engine", "q": "Where should you put the rags?", "answer": "D", "clip": "ENG-15_Ver_1.mp4"}, {"id": "ENG-16", "div": "engine", "q": "What should you do?", "answer": "B", "clip": "ENG-16_Ver_1.mp4"}, {"id": "ENG-17", "div": "engine", "q": "What should you do?", "answer": "A", "clip": "ENG-17_Ver_1.mp4"}, {"id": "ENG-18", "div": "engine", "q": "What should you wear for the noise?", "answer": "D", "clip": "ENG-18_Ver_1.mp4"}, {"id": "ENG-19", "div": "engine", "q": "What should you do before you go in?", "answer": "B", "clip": "ENG-19_Ver_1.mp4"}, {"id": "ENG-20", "div": "engine", "q": "What should you do first?", "answer": "C", "clip": "ENG-20_Ver_1.mp4"}, {"id": "CAT-01", "div": "catering", "q": "What should you do first?", "answer": "B", "clip": "CAT-01_Ver_1.mp4"}, {"id": "CAT-02", "div": "catering", "q": "Which board should you use to cut tomatoes?", "answer": "C", "clip": "CAT-02_Ver_1.mp4"}, {"id": "CAT-03", "div": "catering", "q": "What should you do?", "answer": "A", "clip": "CAT-03_Ver_1.mp4"}, {"id": "CAT-04", "div": "catering", "q": "What should you do?", "answer": "D", "clip": "CAT-04_Ver_1.mp4"}, {"id": "CAT-05", "div": "catering", "q": "Which rice should you use first?", "answer": "D", "clip": "CAT-05_Ver_1.mp4"}, {"id": "CAT-06", "div": "catering", "q": "What is the problem?", "answer": "B", "clip": "CAT-06_Ver_1.mp4"}, {"id": "CAT-07", "div": "catering", "q": "What is the danger?", "answer": "A", "clip": "CAT-07_Ver_1.mp4"}, {"id": "CAT-08", "div": "catering", "q": "What should you do?", "answer": "C", "clip": "CAT-08_Ver_1.mp4"}, {"id": "CAT-09", "div": "catering", "q": "How should you defrost it?", "answer": "A", "clip": "CAT-09_Ver_1.mp4"}, {"id": "CAT-10", "div": "catering", "q": "What should you do with the knife?", "answer": "C", "clip": "CAT-10_Ver_1.mp4"}, {"id": "CAT-11", "div": "catering", "q": "What should you never do?", "answer": "B", "clip": "CAT-11_Ver_1.mp4"}, {"id": "CAT-12", "div": "catering", "q": "What should you do?", "answer": "D", "clip": "CAT-12_Ver_1.mp4"}, {"id": "CAT-13", "div": "catering", "q": "What should you do?", "answer": "C", "clip": "CAT-13_Ver_1.mp4"}, {"id": "CAT-14", "div": "catering", "q": "What should you do with them?", "answer": "A", "clip": "CAT-14_Ver_1.mp4"}, {"id": "CAT-15", "div": "catering", "q": "What should you do?", "answer": "B", "clip": "CAT-15_Ver_1.mp4"}, {"id": "CAT-16", "div": "catering", "q": "What should you prepare?", "answer": "D", "clip": "CAT-16_Ver_1.mp4"}, {"id": "CAT-17", "div": "catering", "q": "What does the Captain mean?", "answer": "D", "clip": "CAT-17_Ver_1.mp4"}, {"id": "CAT-18", "div": "catering", "q": "What should you do?", "answer": "B", "clip": "CAT-18_Ver_1.mp4"}, {"id": "CAT-19", "div": "catering", "q": "What should you do?", "answer": "A", "clip": "CAT-19_Ver_1.mp4"}, {"id": "CAT-20", "div": "catering", "q": "Why should you stop him?", "answer": "C", "clip": "CAT-20_Ver_1.mp4"}];
+
+const state = {
+  mode:'candidate', view:'enrol', lang:'en', platform:'web',
+  seafarerOnly:false, lmsLaunch:null,
+  idField:'empId', idValue:'', candidate:null, pastResults:[],
+  assessment:null, current:0, answers:{}, lastResult:null,
+  results:[], filter:{bank:'all',rank:'all',vessel:'all'},
+  pendingResume:false, awayCount:0, invalidated:false, camStream:null,
+  baselineImg:null, baselineDesc:null, alerts:[], shotMarks:[],
+  adminToken:null, adminId:'', adminRole:'', accessList:[], adminsList:[], sessionId:null
+};
+
+// ---- helpers ---------------------------------------------------------------
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pick(arr,n){return shuffle(arr).slice(0,n);}
+
+// Effective question bank = baked seed, overlaid with admin edits/additions/deletions
+// loaded from the backend (if connected). All reads below use QUESTIONS, not the seed.
+let QUESTIONS = SEED_QUESTIONS.slice();
+function applyBankOverrides(records){
+  const map=new Map(SEED_QUESTIONS.map(q=>[q.id,q]));
+  (records||[]).forEach(rec=>{
+    if(!rec||!rec.id||!map.has(rec.id)) return;   // only override seed questions; ignore foreign records (e.g. from the cloned screening sheet)
+    if(rec.deleted) map.delete(rec.id);
+    else if(rec.data) map.set(rec.id, rec.data);
+  });
+  QUESTIONS=[...map.values()];
+}
+function bankCount(bank,key){return QUESTIONS.filter(q=>q.bank===bank&&(bank==='common'||(bank==='rank'?q.rank===key:q.vessel===key))).length;}
+
+async function apiCall(action,params={}){
+  if(!SCREENING_APPS_SCRIPT_URL) return {status:'offline'};
+  const url=new URL(SCREENING_APPS_SCRIPT_URL);
+  url.searchParams.set('action',action);
+  if(state.adminToken)url.searchParams.set('token',state.adminToken);   // admin session bearer; ignored by open actions
+  Object.entries(params).forEach(([k,v])=>url.searchParams.set(k,String(v)));
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),15000);        // Apps Script can lag/hang — never wait forever
+  try{const resp=await fetch(url.toString(),{signal:ctrl.signal});return await resp.json();}
+  finally{clearTimeout(timer);}
+}
+// Bulk writes go by POST (text/plain, no custom headers) so Apps Script needs no CORS preflight.
+async function apiPost(action,body){
+  if(!SCREENING_APPS_SCRIPT_URL) return {status:'offline'};
+  const resp=await fetch(SCREENING_APPS_SCRIPT_URL,{method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({action,...(state.adminToken?{token:state.adminToken}:{}),...body})});
+  return resp.json();
+}
+// Load admin question overrides from the backend and rebuild the effective bank.
+async function loadQuestions(){
+  try{const res=await apiCall('getQuestions');
+    if(res&&res.status==='ok'&&Array.isArray(res.questions)){applyBankOverrides(res.questions);if(typeof render==='function')render();}
+  }catch(e){}
+}
+
+// ---- assessment composition -----------------------------------------------
+// Build a paper from whatever banks exist; take min(target, available) so a
+// partial bank still yields a usable assessment and the shortfall is shown.
+function rankDept(rankId){const r=RANKS.find(x=>x.id===rankId);return r?r.dept.toLowerCase():'deck';}
+function buildAssessment(div){
+  const pickPool=(fn,target)=>{const pool=QUESTIONS.filter(fn);return pick(pool,Math.min(target,pool.length));};
+  const parts=[
+    ...pickPool(q=>q.div==='common',PER_TEST.common).map(q=>({...q,sect:'common'})),
+    ...pickPool(q=>q.div===div,PER_TEST.division).map(q=>({...q,sect:'division'}))
+  ];
+  return shuffle(parts).map(prepQuestion);
+}
+// Options are heard in the clip in fixed A-D order, so they are not shuffled; keep id, clip and the answer letter.
+function prepQuestion(q){
+  return {id:q.id, div:q.div, sect:q.sect, q:q.q, clip:q.clip, answer:q.answer};
+}
+function gradeAssessment(){
+  const a=state.assessment, ans=state.answers;
+  let correct=0; const bySec={common:{c:0,t:0},division:{c:0,t:0}};
+  a.forEach((q,i)=>{bySec[q.sect].t++; if(ans[i]===q.answer){correct++;bySec[q.sect].c++;}});
+  const score=a.length?Math.round(correct/a.length*100):0;
+  return {total:a.length, correct, score, passed:score>=PASS_MARK, bySec};
+}
+
+// ===========================================================================
+//  CANDIDATE FLOW
+// ===========================================================================
+// Direct landing: enter ID -> look up prior record -> returning screen or register.
+const ID_HINTS={
+  empId:'Enter your Permanent Employee ID, or your Temporary ID if available. If you have neither, use your Passport / CDC number to log in.',
+  docId:'Use either your Passport number or your CDC number.'};
+function renderEnrol(){
+  const idLabel=state.idField==='empId'?'Employee ID':'PP# / CDC#';
+  return `<div class="centered"><div class="panel">
+    <div class="login-logo">seaverse</div>
+    <div class="login-tag">Maritime English Assessment</div>
+    <div class="card">
+      <h2>Enrol</h2>
+      <p class="desc">Enter your ID to begin. If you have taken a screening test before, we'll show your record first.</p>
+      <div class="radio-row">
+        <button class="${state.idField==='empId'?'active':''}" title="${esc(ID_HINTS.empId)}" onclick="setIdField('empId')">Employee ID</button>
+        <button class="${state.idField==='docId'?'active':''}" title="${esc(ID_HINTS.docId)}" onclick="setIdField('docId')">PP# / CDC#</button>
+      </div>
+      <div class="form-group"><label>${idLabel}</label>
+        <input id="enrolId" value="${esc(state.idValue)}" placeholder="Enter your ${idLabel}" oninput="state.idValue=this.value" onkeydown="if(event.key==='Enter')lookupId()">
+        <p class="muted" style="margin-top:6px;font-size:12.5px;line-height:1.45">${esc(ID_HINTS[state.idField])}</p></div>
+      <button class="btn btn-primary btn-lg" id="lookupBtn" style="width:100%;justify-content:center" onclick="lookupId()">Continue</button>
+    </div>
+  </div></div>`;
+}
+async function lookupId(){
+  const id=(state.idValue||'').trim();
+  if(!id){alert('Please enter your ID.');return;}
+  const btn=$('lookupBtn'); if(btn){btn.disabled=true;btn.textContent='Checking…';}
+  const params=state.idField==='empId'?{empId:id}:{docId:id};
+  // Access gate: only provisioned IDs within their window and attempt quota may proceed.
+  if(SCREENING_APPS_SCRIPT_URL){
+    let acc=null; try{acc=await apiCall('validateAccess',params);}catch(e){}
+    if(!acc||(acc.status!=='ok'&&acc.status!=='denied')){
+      if(btn){btn.disabled=false;btn.textContent='Continue';}
+      alert('Could not reach the server — it may be busy. Please check your connection and tap Continue to try again.');return;
+    }
+    if(acc.status==='denied'){
+      if(btn){btn.disabled=false;btn.textContent='Continue';}
+      alert(accessDenyMsg(acc.reason));return;
+    }
+  }
+  let res=null;
+  try{res=await apiCall('lookup',params);}catch(e){}
+  if(res&&res.status==='found'&&res.user){           // existing candidate
+    state.candidate={empId:res.user.empId||(state.idField==='empId'?id:''),
+      docId:res.user.docId||res.user.ppCdc||(state.idField==='docId'?id:''),
+      name:res.user.name,rank:res.user.rank,vessel:res.user.vessel};
+    state.pastResults=Array.isArray(res.scores)?res.scores:[];
+    state.view='returning'; render(); return;
+  }
+  // backend configured but it did not answer (timeout/error) -> let them retry, don't mis-register a returning user
+  if(SCREENING_APPS_SCRIPT_URL && !(res&&res.status==='not_found')){
+    if(btn){btn.disabled=false;btn.textContent='Continue';}
+    alert('Could not reach the server — it may be busy. Please check your connection and tap Continue to try again.');
+    return;
+  }
+  // genuinely not found (or running without a backend) -> collect details
+  state.candidate={empId:state.idField==='empId'?id:'',docId:state.idField==='docId'?id:'',name:'',rank:'',vessel:''};
+  state.view='register'; render();
+}
+function renderReturning(){
+  const c=state.candidate, past=state.pastResults||[];
+  const rows=past.length?past.map(r=>`<tr><td>${esc(r.vessel||c.vessel||'')}</td><td>${esc(r.score)}%</td><td><span class="pill ${String(r.result).toLowerCase()==='pass'?'ready':'pending'}">${esc(r.result)}</span></td><td>${esc(String(r.date||'').slice(0,10))}</td></tr>`).join(''):'<tr><td colspan="4" class="muted" style="padding:14px;text-align:center">No previous attempts on record.</td></tr>';
+  return `<div class="centered"><div class="panel wide">
+    <div class="login-logo">seaverse</div>
+    <div class="login-tag">Maritime English Assessment</div>
+    <div class="card">
+      <h2>Welcome back, ${esc(c.name||'candidate')}</h2>
+      <p class="desc">${esc(c.rank||'')}${c.rank&&c.vessel?' &middot; ':''}${esc(c.vessel||'')}</p>
+      <div style="overflow:auto;margin-bottom:18px"><table>
+        <thead><tr><th>Vessel</th><th>Score</th><th>Result</th><th>Date</th></tr></thead>
+        <tbody>${rows}</tbody></table></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-lg" onclick="beginTest()">Start a new test</button>
+        <button class="btn btn-secondary btn-lg" onclick="resetCandidate()">Not you?</button>
+      </div>
+    </div>
+  </div></div>`;
+}
+function renderRegister(){
+  const c=state.candidate, idShown=c.empId||c.docId;
+  return `<div class="centered"><div class="panel">
+    <div class="login-logo">seaverse</div>
+    <div class="login-tag">Maritime English Assessment</div>
+    <div class="card">
+      <h2>Your details</h2>
+      <p class="desc">No record found for <b>${esc(idShown)}</b>. Provide your details to begin.</p>
+      <div class="form-group"><label>Full Name</label>
+        <input id="regName" value="${esc(c.name||'')}" placeholder="As per passport / CDC"></div>
+      <div class="form-group"><label>Rank of Application</label>
+        <select id="regRank"><option value="">Select rank&hellip;</option>
+          ${['Deck','Engine','Catering'].map(d=>`<optgroup label="${d}">${RANKS.filter(r=>r.dept===d).map(r=>`<option value="${esc(r.id)}" ${c.rank===r.id?'selected':''}>${esc(r.id)}</option>`).join('')}</optgroup>`).join('')}
+        </select></div>
+      <div class="form-group"><label>Type of Vessel</label>
+        <select id="regVessel"><option value="">Select vessel type&hellip;</option>
+          ${VESSELS.map(v=>`<option value="${esc(v)}" ${c.vessel===v?'selected':''}>${esc(v)}</option>`).join('')}</select></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-lg" onclick="submitRegister()">Continue to Assessment</button>
+        <button class="btn btn-secondary btn-lg" onclick="resetCandidate()">Back</button>
+      </div>
+    </div>
+  </div></div>`;
+}
+function submitRegister(){
+  const name=($('regName').value||'').trim();
+  const rank=$('regRank').value, vessel=$('regVessel').value;
+  if(!name||!rank||!vessel){alert('Please fill in all fields.');return;}
+  state.candidate={...state.candidate,name,rank,vessel};
+  const c=state.candidate;
+  apiCall('register',{empId:c.empId,docId:c.docId,name,rank,vessel}).catch(()=>{});
+  beginTest();
+}
+function accessDenyMsg(reason){
+  return ({
+    not_provisioned:'This ID is not registered for the screening test. Please contact your administrator.',
+    expired:'Your screening access has expired. Please contact your administrator.',
+    no_attempts:'You have used all your allowed attempts. Please contact your administrator.',
+    disabled:'Your screening access has been disabled. Please contact your administrator.'
+  })[reason]||'Access denied. Please contact your administrator.';
+}
+async function beginTest(){
+  const c=state.candidate;
+  if(SCREENING_APPS_SCRIPT_URL){                       // consume one attempt at start (server-enforced)
+    const idp={}; if(c.empId)idp.empId=c.empId; if(c.docId)idp.docId=c.docId;
+    let r=null; try{r=await apiCall('consumeAttempt',idp);}catch(e){}
+    if(!r||r.status!=='ok'){alert(r&&r.status==='denied'?accessDenyMsg(r.reason):'Could not start the test — please check your connection and try again.');return;}
+    state.sessionId=r.sessionId||null;   // binds result/alert writes to this started attempt
+  }
+  const dft=rankDept(c.rank);                          // default the division to the rank's department when it is ready
+  state.candidate.div = READY_DIVS[dft] ? dft : (c.div||'');
+  state.assessment = state.candidate.div ? buildAssessment(state.candidate.div) : null;
+  state.current=0; state.answers={}; state.plays={};
+  state.awayCount=0; state.invalidated=false; state.pendingResume=false;
+  state.view='consent'; render();   // choose division + accept conditions before the test launches
+}
+function timeLeftMs(){return Math.max(0,(state.deadline||0)-Date.now());}
+function fmtTime(ms){const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function tickTimer(){
+  const ms=timeLeftMs(), el=document.getElementById('quizTimer'), b=document.getElementById('timerBadge');
+  if(el){el.textContent=fmtTime(ms);el.style.color=ms<=60000?'var(--red)':'var(--text)';}
+  if(b)b.style.borderColor=ms<=60000?'var(--red)':'var(--primary)';
+  if(ms<=0){clearInterval(state.timerId);state.timerId=null;if(state.view==='assess')finishAssessment('timeout');}  // time up -> force submit
+}
+// Persist the in-progress attempt so a leave/return can't dodge the deadline (same browser).
+const ATTEMPT_KEY='seaverseScreeningAttempt';
+function saveAttempt(){try{
+  if(!state.assessment||!state.deadline){localStorage.removeItem(ATTEMPT_KEY);return;}
+  localStorage.setItem(ATTEMPT_KEY,JSON.stringify({candidate:state.candidate,assessment:state.assessment,answers:state.answers,current:state.current,deadline:state.deadline,awayCount:state.awayCount||0,sessionId:state.sessionId,plays:state.plays||{}}));
+}catch(e){}}
+function clearAttempt(){try{localStorage.removeItem(ATTEMPT_KEY);}catch(e){}}
+function resumeAttempt(){
+  let a; try{a=JSON.parse(localStorage.getItem(ATTEMPT_KEY)||'null');}catch(e){a=null;}
+  if(!a||!a.assessment||!a.assessment.length||!a.deadline)return false;
+  state.candidate=a.candidate; state.assessment=a.assessment; state.answers=a.answers||{};
+  state.current=Math.min(a.current||0,a.assessment.length-1); state.deadline=a.deadline;
+  state.awayCount=a.awayCount||0; state.invalidated=false; state.sessionId=a.sessionId||null; state.plays=a.plays||{};
+  if(Date.now()>=a.deadline){finishAssessment('timeout');return true;}   // deadline passed while away -> auto-submit now
+  state.pendingResume=true; state.view='consent'; render();              // re-consent (re-acquire camera), then resume with time left
+  return true;
+}
+// ---- consent + proctoring --------------------------------------------------
+async function acceptConsent(){
+  if(!state.assessment){alert('Please choose your division first.');return;}
+  const ok=await startCamera();
+  if(!ok){alert('Camera access is required to take this screening test. Please allow the camera, then tap “Accept and proceed” again.');return;}
+  startProctoring();
+  if(!state.pendingResume) state.deadline=Date.now()+state.assessment.length*120*1000;  // 2 minutes per question (new test only; a resume keeps its original deadline)
+  state.pendingResume=false;
+  if(state.timerId)clearInterval(state.timerId);
+  state.timerId=setInterval(tickTimer,1000);
+  state.view='assess'; saveAttempt(); render();
+}
+async function startCamera(){
+  try{
+    if(state.camStream)return true;
+    const s=await navigator.mediaDevices.getUserMedia({video:{width:320,height:240},audio:false});
+    state.camStream=s;
+    let v=document.getElementById('proctorCam');
+    if(!v){v=document.createElement('video');v.id='proctorCam';v.autoplay=true;v.muted=true;v.playsInline=true;v.style.cssText='position:fixed;left:-9999px;width:2px;height:2px;opacity:0';document.body.appendChild(v);}
+    v.srcObject=s; await v.play().catch(function(){});
+    return true;
+  }catch(e){return false;}
+}
+async function startCameraPreview(){   // show the live feed on the consent page so the candidate can confirm before proceeding
+  const ok=await startCamera();
+  const pv=document.getElementById('previewCam');
+  if(pv&&state.camStream){pv.srcObject=state.camStream;pv.play().catch(function(){});}
+  if(!ok){const n=document.getElementById('camNote');if(n){n.innerHTML='<i class="fas fa-triangle-exclamation"></i> Camera not available. Please allow camera access, then tap “Accept and proceed”.';n.style.color='var(--red)';}}
+}
+const FACE_MATCH_THRESHOLD=0.6;   // face-api euclidean distance; >this means a different face (0.6 is the usual same-person cutoff)
+let faceReady=null;
+function loadFace(){
+  if(faceReady)return faceReady;
+  faceReady=new Promise(function(res){
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.min.js';
+    s.onload=function(){
+      const base='https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+      Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(base),
+                   faceapi.nets.faceLandmark68Net.loadFromUri(base),
+                   faceapi.nets.faceRecognitionNet.loadFromUri(base)])
+        .then(function(){res(true);},function(){res(false);});
+    };
+    s.onerror=function(){res(false);};
+    document.head.appendChild(s);
+  });
+  return faceReady;
+}
+function grabFrame(){
+  const v=document.getElementById('proctorCam'); if(!v||!v.videoWidth)return null;
+  const cv=document.createElement('canvas'); cv.width=320; cv.height=240;
+  cv.getContext('2d').drawImage(v,0,0,320,240); return cv;
+}
+// Rough head-pose from the 68 landmarks: flags a clear sideways turn or downward tilt.
+function headAway(f){
+  try{
+    const box=f.detection.box, lm=f.landmarks, nose=lm.getNose(), tip=nose[nose.length-1];
+    const le=lm.getLeftEye(), re=lm.getRightEye();
+    const ctr=function(p){let x=0,y=0;p.forEach(function(q){x+=q.x;y+=q.y;});return {x:x/p.length,y:y/p.length};};
+    const l=ctr(le), r=ctr(re), eyeY=(l.y+r.y)/2, interEye=Math.hypot(r.x-l.x,r.y-l.y)||1;
+    const yaw=Math.abs((tip.x-(box.x+box.width/2))/box.width);   // sideways turn (0 = centred)
+    const pitch=(tip.y-eyeY)/interEye;                           // nose drops below eyes; shrinks when looking down
+    return yaw>0.22 || pitch<0.45;   // shortcut: yaw/pitch thresholds need real-device tuning; raise if clean candidates get flagged
+  }catch(e){return false;}
+}
+function startProctoring(){
+  loadFace();            // begins the ~6MB face model download (cached by the browser); matching waits for it
+  captureBaseline();     // the initializing snap, kept in memory and only uploaded if a later shot is flagged
+  scheduleSnapshots();
+}
+async function captureBaseline(){
+  const cv=grabFrame(); if(!cv)return;
+  state.baselineImg=cv.toDataURL('image/jpeg',0.5);
+  if(!(await loadFace()))return;
+  let faces=[]; try{faces=await faceapi.detectAllFaces(cv,new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptors();}catch(e){}
+  state.baselineDesc=faces.length?faces[0].descriptor:null;
+  if(faces.length!==1){                                      // the initial snapshot must show exactly one person, or later solo shots match the wrong reference
+    const c=state.candidate||{};
+    apiPost('saveAlert',{empId:c.empId||'',docId:c.docId||'',name:c.name||'',rank:c.rank||'',vessel:c.vessel||'',
+      reason:faces.length>1?'More than one person in the initial snapshot':'No face in the initial snapshot',
+      ts:new Date().toISOString(),baseline:state.baselineImg,shot:state.baselineImg,sessionId:state.sessionId||''}).catch(function(){});
+  }
+}
+function scheduleSnapshots(){
+  // Tie audit shots to question progress (not elapsed time) so a fast finisher still gets >=3 shots before submitting.
+  clearSnapshots();
+  const N=state.assessment?state.assessment.length:0;
+  const start=Math.min((state.current||0)+1,N-1);           // schedule over the questions still ahead (handles resume mid-test)
+  const span=N-start;                                        // question slots from start..last
+  if(N<=0||span<=0){state.shotMarks=[];return;}
+  const want=Math.min(span,4);  // exactly 4 audit shots across the paper (the baseline ref shot is separate); fewer only on a tiny paper
+  const marks=new Set();
+  for(let k=0;k<want;k++){                                   // one random question index per even slice -> spread across the paper
+    const lo=start+Math.floor(span*k/want);
+    const hi=start+Math.max(0,Math.floor(span*(k+1)/want)-1);
+    marks.add(lo+Math.floor(Math.random()*(hi-lo+1)));
+  }
+  state.shotMarks=[...marks].sort(function(a,b){return a-b;});
+}
+function clearSnapshots(){state.shotMarks=[];}
+function maybeShot(){                                        // fire any audit shots whose question index the candidate has now reached
+  if(state.view!=='assess'||!state.shotMarks)return;
+  while(state.shotMarks.length && state.current>=state.shotMarks[0]){ state.shotMarks.shift(); auditShot(); }
+}
+async function auditShot(){
+  const cv=grabFrame(); if(!cv)return;
+  if(!(await loadFace()))return;                            // model unavailable -> skip matching (fails open; the test still runs)
+  if(!state.baselineImg)state.baselineImg=cv.toDataURL('image/jpeg',0.5);
+  let faces=[]; try{faces=await faceapi.detectAllFaces(cv,new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptors();}catch(e){}
+  if(!state.baselineDesc){ if(faces[0])state.baselineDesc=faces[0].descriptor; return; }   // baseline face not set yet -> seed it, compare next time
+  let reason='';
+  if(!faces.length) reason='No face visible in the frame';
+  else if(faces.length>1) reason='More than one person in frame';
+  else if(faceapi.euclideanDistance(state.baselineDesc,faces[0].descriptor)>FACE_MATCH_THRESHOLD) reason='Face does not match the initial snapshot';
+  else if(headAway(faces[0])) reason='Looking away from the screen';
+  if(!reason)return;                                        // clean shot -> store nothing
+  const c=state.candidate||{};
+  apiPost('saveAlert',{empId:c.empId||'',docId:c.docId||'',name:c.name||'',rank:c.rank||'',vessel:c.vessel||'',
+    reason:reason,ts:new Date().toISOString(),baseline:state.baselineImg,shot:cv.toDataURL('image/jpeg',0.5),sessionId:state.sessionId||''}).catch(function(){});
+}
+function stopProctoring(){
+  clearSnapshots();
+  if(state.camStream){try{state.camStream.getTracks().forEach(function(t){t.stop();});}catch(e){}state.camStream=null;}
+  const v=document.getElementById('proctorCam'); if(v)v.srcObject=null;
+  state.baselineImg=null; state.baselineDesc=null;
+}
+let lastAway=0;
+function onAway(){
+  if(state.view!=='assess'||state.invalidated)return;
+  if(!document.hidden && document.hasFocus())return;          // react only when actually leaving the test screen
+  const now=Date.now(); if(now-lastAway<800)return; lastAway=now;   // debounce the paired visibilitychange+blur
+  state.awayCount=(state.awayCount||0)+1; saveAttempt();
+  if(state.awayCount>=2){
+    state.invalidated=true;
+    finishAssessment('invalidated');
+    alert('Your test has been invalidated because you left the test screen more than once.');
+  }else{
+    alert('Warning: do not leave the test screen. If you leave again, your test will be invalidated.');
+  }
+}
+function renderConsent(){
+  const built=!!state.assessment;
+  const n=built?state.assessment.length:(PER_TEST.common+PER_TEST.division);
+  const mins=state.pendingResume?Math.max(1,Math.ceil(timeLeftMs()/60000)):n*2;
+  const divRadios=DIVISIONS.map(function(d){
+    const ready=!!READY_DIVS[d.id], sel=state.candidate&&state.candidate.div===d.id;
+    return `<button class="${sel?'active':''}" ${ready?'':'disabled'} title="${ready?'':'Clips for this division are being prepared'}" onclick="selectDivision('${d.id}')">${esc(d.label)}${ready?'':' — soon'}</button>`;
+  }).join('');
+  return `<div class="centered"><div class="panel wide">
+    <div class="login-logo">seaverse</div>
+    <div class="login-tag">Before you begin</div>
+    <div class="card">
+      <h2><i class="fas fa-shield-halved"></i> Test conditions</h2>
+      <p class="desc">${state.pendingResume?'Resuming your test already in progress.':'This Maritime English test has '+n+' questions &mdash; 10 common and 10 for your division. Each question plays a short video clip; the four options are spoken in the clip.'} Please choose your division and accept the conditions.</p>
+      ${state.pendingResume?'':`<div class="form-group"><label>Your division</label><div class="radio-row">${divRadios}</div></div>`}
+      <ul style="line-height:1.85;padding-left:20px;margin:14px 0">
+        <li><b>Time bound &mdash; ${mins} minute(s).</b> The countdown shows in the <b>top-right corner</b> and the test auto-submits when it reaches zero.</li>
+        <li><b>Watch and listen.</b> Each clip plays once; you may replay a clip up to ${MAX_REPLAYS} times, then choose Option-A to Option-D.</li>
+        <li><b>Complete in one go.</b> Finish in a single sitting without closing or reloading the page.</li>
+        <li><b>Proctored.</b> Your webcam captures a few snapshots at random intervals during the test for audit.</li>
+        <li><b>Stay on screen.</b> Leaving the test screen gives a warning; leaving again <b>invalidates</b> your test.</li>
+      </ul>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin:16px 0">
+        <video id="previewCam" autoplay muted playsinline style="width:100%;max-width:300px;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:#0b1220;border:2px solid var(--border)"></video>
+        <div id="camNote" class="muted" style="font-size:13px;text-align:center"><i class="fas fa-circle-info"></i> Confirm your face is clearly visible above. Camera access is required to take the test.</div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+        <button class="btn btn-primary btn-lg" ${built?'':'disabled'} onclick="acceptConsent()">Accept and proceed to test</button>
+        <button class="btn btn-secondary btn-lg" onclick="resetCandidate()">Cancel</button>
+      </div>
+      ${built?'':'<p class="muted" style="font-size:12.5px;margin-top:8px">Choose your division above to enable the test.</p>'}
+    </div>
+  </div></div>`;
+}
+function selectDivision(d){
+  if(!READY_DIVS[d])return;
+  state.candidate.div=d;
+  state.assessment=buildAssessment(d);
+  state.current=0; state.answers={}; state.plays={};
+  render();
+}
+function renderAssess(){
+  const a=state.assessment, i=state.current, q=a[i], c=state.candidate;
+  const answered=Object.keys(state.answers).length;
+  const left=MAX_REPLAYS-Math.max(0,(state.plays[i]||0)-1);
+  return `<div class="assess">
+    <div id="timerBadge" style="position:fixed;top:66px;right:14px;z-index:120;background:var(--surface);border:2px solid var(--primary);border-radius:14px;padding:9px 15px;box-shadow:0 6px 18px rgba(0,0,0,.18);display:flex;align-items:center;gap:10px;font-weight:800">
+      <span style="display:flex;align-items:center;gap:5px;font-size:10px;letter-spacing:.5px;color:var(--red);font-weight:700"><span style="width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block"></span>REC</span>
+      <span style="font-size:12px;color:var(--muted);font-weight:600">Time left</span>
+      <span id="quizTimer" style="font-size:24px;letter-spacing:1px;color:var(--text)">${fmtTime(timeLeftMs())}</span>
+    </div>
+    <div class="assess-top">
+      <div class="meta"><b>${esc(c.name)}</b> &middot; ${esc(c.rank)} &middot; Question ${i+1} of ${a.length}</div>
+      <div class="progress-bar"><div class="fill" style="width:${Math.round((i+1)/a.length*100)}%"></div></div>
+    </div>
+    <div class="assess-body"><div class="q-wrap">
+      <div class="q-tag"><span>${q.sect==='common'?'Common':'Your division'}</span><span>&middot; Watch the clip, then choose an option</span></div>
+      <video id="qclip" src="${esc(CLIPS_BASE+q.clip)}" playsinline controls controlsList="nodownload noplaybackrate" disablepictureinpicture style="width:100%;max-width:640px;border-radius:12px;background:#000;display:block;margin:0 auto"></video>
+      ${q.q?`<div class="q-text" style="text-align:center;margin-top:14px">${esc(q.q)}</div>`:''}
+      <div style="display:flex;justify-content:center;margin:12px 0">
+        <button id="replayBtn" class="btn btn-secondary" ${left<=0?'disabled':''} onclick="replayClip()"><i class="fas fa-rotate-left"></i> Replay clip (<span id="replayLeft">${left}</span> left)</button>
+      </div>
+      <div class="opts-av" style="display:grid;gap:10px;max-width:640px;margin:0 auto">
+        ${['A','B','C','D'].map(L=>`<div class="opt ${state.answers[i]===L?'selected':''}" onclick="pickAnswer('${L}')"><div class="mark">${L}</div><div>Option-${L}</div></div>`).join('')}
+      </div>
+    </div></div>
+    <div class="assess-nav">
+      <button class="btn btn-secondary" onclick="navQ(-1)" ${i===0?'disabled':''}><i class="fas fa-arrow-left"></i> Previous</button>
+      <div class="meta">${answered} of ${a.length} answered</div>
+      ${i<a.length-1
+        ? `<button class="btn btn-primary" onclick="navQ(1)">Next <i class="fas fa-arrow-right"></i></button>`
+        : `<button class="btn btn-primary" onclick="finishAssessment()">Submit Assessment <i class="fas fa-check"></i></button>`}
+    </div>
+  </div>`;
+}
+function pickAnswer(L){
+  state.answers[state.current]=L; saveAttempt();
+  document.querySelectorAll('.opts-av .opt').forEach(function(el){
+    el.classList.toggle('selected', el.querySelector('.mark').textContent===L);
+  });
+}
+// One clip play per question on arrival, up to MAX_REPLAYS further replays; navigating back counts too.
+function playClipAuto(){
+  const i=state.current, v=document.getElementById('qclip'); if(!v)return;
+  if((state.plays[i]||0) < 1+MAX_REPLAYS){ state.plays[i]=(state.plays[i]||0)+1; v.play().catch(function(){}); }
+  updateReplayBtn(i);
+}
+function replayClip(){
+  const i=state.current, v=document.getElementById('qclip'); if(!v)return;
+  if((state.plays[i]||0) >= 1+MAX_REPLAYS)return;
+  state.plays[i]=(state.plays[i]||0)+1; v.currentTime=0; v.play().catch(function(){}); saveAttempt(); updateReplayBtn(i);
+}
+function updateReplayBtn(i){
+  const b=document.getElementById('replayBtn'); if(!b)return;
+  const left=MAX_REPLAYS-Math.max(0,(state.plays[i]||0)-1);
+  const lab=document.getElementById('replayLeft'); if(lab)lab.textContent=left;
+  b.disabled=left<=0;
+}
+function navQ(d){state.current=Math.max(0,Math.min(state.assessment.length-1,state.current+d));saveAttempt();if(d>0)maybeShot();render();}
+async function finishAssessment(reason){
+  const timedOut=reason==='timeout', invalid=reason==='invalidated';
+  const answered=Object.keys(state.answers).length;
+  const unanswered=state.assessment.length-answered;
+  if(!timedOut && !invalid && unanswered>0 && !confirm(`${unanswered} question(s) are unanswered and will be marked wrong. Submit anyway?`))return;  // cancel: clock keeps running
+  if(state.timerId){clearInterval(state.timerId);state.timerId=null;}
+  stopProctoring();
+  clearAttempt();                                   // attempt is over — don't resume it on a later visit
+  const r=gradeAssessment(); r.answered=answered; r.timedOut=timedOut; r.invalidated=invalid;
+  r.saveState=SCREENING_APPS_SCRIPT_URL?'saving':'offline';
+  state.lastResult=r; state.view='result'; render();
+  if(!SCREENING_APPS_SCRIPT_URL)return;
+  const c=state.candidate; let ok=false;
+  const resultStr=invalid?'Invalidated (left screen)':(r.passed?'Pass':'Fail')+(timedOut?' (time expired)':'');
+  try{const res=await apiCall('saveResult',{empId:c.empId,docId:c.docId,name:c.name,rank:c.rank,vessel:c.vessel,
+    score:r.score,result:resultStr,questionsTotal:r.total,questionsCorrect:r.correct,sessionId:state.sessionId||''});
+    ok=res&&res.status==='ok';}catch(e){}
+  r.saveState=ok?'saved':'failed';
+  if(state.lastResult===r&&state.view==='result')render();
+}
+function renderResult(){
+  const r=state.lastResult, c=state.candidate;
+  const deg=Math.round(r.score*3.6);
+  const col=r.passed?'var(--green)':'var(--red)';
+  const sec=(k,label)=>`<div class="b"><div class="n">${r.bySec[k].c}/${r.bySec[k].t||0}</div><div class="l">${label}</div></div>`;
+  return `<div class="centered"><div class="panel wide">
+    <div class="card" style="text-align:center">
+      <div class="score-ring" style="background:conic-gradient(${col} ${deg}deg, var(--border) 0deg);border-radius:50%">
+        <div class="val" style="background:var(--surface);top:14px;left:14px;right:14px;bottom:14px;border-radius:50%">${r.score}%</div></div>
+      <div class="result-verdict ${r.passed?'pass':'fail'}">${r.passed?'Pass':'Did not meet threshold'}</div>
+      <p class="muted">Pass mark ${PASS_MARK}% &middot; ${r.correct} of ${r.total} correct</p>
+      ${r.timedOut?`<p class="muted" style="color:var(--red)"><i class="fas fa-clock"></i> Time expired &mdash; auto-submitted. You answered ${r.answered} of ${r.total} question(s).</p>`:''}
+      ${r.invalidated?`<p class="muted" style="color:var(--red)"><i class="fas fa-ban"></i> Test invalidated &mdash; you left the test screen more than once. Please contact the administrator.</p>`:''}
+      ${r.saveState==='saved'?'<p class="muted" style="color:var(--green)"><i class="fas fa-circle-check"></i> Result recorded</p>':r.saveState==='saving'?'<p class="muted">Saving your result&hellip;</p>':r.saveState==='failed'?'<p class="muted" style="color:var(--red)"><i class="fas fa-triangle-exclamation"></i> Could not save to the results database &mdash; please inform your administrator before closing this page.</p>':r.saveState==='offline'?'<p class="muted" style="color:var(--red)"><i class="fas fa-triangle-exclamation"></i> Not connected to the results database &mdash; this attempt was not saved.</p>':''}
+      <div class="breakdown">${sec('common','Common')}${sec('division','Division')}</div>
+      <p class="muted" style="font-size:12px">${esc(c.name)} &middot; ${esc(c.rank)} &middot; ${esc(c.vessel)}</p>
+      <div style="margin-top:20px"><button class="btn btn-secondary" onclick="resetCandidate()">Done</button></div>
+      <p class="hint" style="margin-top:14px">Your detailed answers are recorded for the recruitment team. Individual question answers are not shown here.</p>
+    </div>
+  </div></div>`;
+}
+function resetCandidate(){if(state.timerId){clearInterval(state.timerId);state.timerId=null;}stopProctoring();clearAttempt();state.awayCount=0;state.invalidated=false;state.pendingResume=false;state.candidate=null;state.pastResults=[];state.assessment=null;state.answers={};state.idValue='';state.view='enrol';render();}
+
+// ===========================================================================
+//  ADMIN
+// ===========================================================================
+function renderAdmin(){
+  if(!state.adminToken)return renderAdminLogin();
+  const nav=[['overview','Overview','fa-gauge'],['access','Access','fa-id-card'],['results','Results','fa-chart-column'],['alerts','Proctor Alerts','fa-user-shield']];
+  if(state.adminRole==='super')nav.push(['admins','Admins','fa-user-gear']);
+  const allowed=nav.map(n=>n[0]);
+  const v=allowed.includes(state.view)?state.view:'overview';
+  return `<div class="app-body">
+    <div class="sidebar">
+      <div class="section-label">Maritime English Admin</div>
+      ${nav.map(([k,l,ic])=>`<a class="${v===k?'active':''}" onclick="go('${k}')"><i class="fas ${ic}"></i> ${l}</a>`).join('')}
+      <a onclick="adminLogout()" style="margin-top:18px"><i class="fas fa-right-from-bracket"></i> Log out${state.adminId?' ('+esc(state.adminId)+')':''}</a>
+    </div>
+    <div class="main">${renderAdminView(v)}</div>
+  </div>`;
+}
+function renderAdminView(v){
+  switch(v){
+    case 'combinations':return renderCombinations();
+    case 'bank':return renderBank();
+    case 'access':return renderAccess();
+    case 'admins':return renderAdmins();
+    case 'results':return renderResults();
+    case 'alerts':return renderAlerts();
+    default:return renderOverview();
+  }
+}
+function renderAdminLogin(){
+  return `<div class="centered"><div class="panel">
+    <div class="login-logo">seaverse</div>
+    <div class="login-tag">Maritime English Admin</div>
+    <div class="card">
+      <h2>Admin sign in</h2>
+      <p class="desc">Enter your administrator credentials to manage access, questions, results and proctoring.</p>
+      <div class="form-group"><label>Admin ID</label>
+        <input id="adminUser" autocomplete="username" oninput="state.adminId=this.value" value="${esc(state.adminId||'')}" onkeydown="if(event.key==='Enter')doAdminLogin()"></div>
+      <div class="form-group"><label>Password</label>
+        <input id="adminPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doAdminLogin()"></div>
+      <button class="btn btn-primary btn-lg" id="adminLoginBtn" style="width:100%;justify-content:center" onclick="doAdminLogin()">Sign in</button>
+    </div>
+  </div></div>`;
+}
+async function doAdminLogin(){
+  const adminId=($('adminUser').value||'').trim();
+  const password=$('adminPass').value||'';
+  if(!adminId||!password){alert('Enter your admin ID and password.');return;}
+  const btn=$('adminLoginBtn'); if(btn){btn.disabled=true;btn.textContent='Signing in…';}
+  let res=null; try{res=await apiPost('adminLogin',{adminId,password});}catch(e){}
+  if(res&&res.status==='ok'&&res.token){
+    state.adminToken=res.token; state.adminId=res.adminId||adminId; state.adminRole=res.role||'sub';
+    state.view='overview';
+    loadResults(); loadAlerts(); loadAccess(); if(state.adminRole==='super')loadAdmins();
+    render(); return;
+  }
+  if(btn){btn.disabled=false;btn.textContent='Sign in';}
+  alert(res&&res.status==='locked'?'Too many failed attempts. Please wait a few minutes and try again.':
+        res&&res.status==='denied'?'Incorrect admin ID or password.':
+        'Could not reach the server. Please check your connection and try again.');
+}
+function adminLogout(){try{apiCall('adminLogout');}catch(e){}state.adminToken=null;state.adminRole='';state.view='overview';render();}   // also invalidates the token server-side
+function renderOverview(){
+  const total=QUESTIONS.length;
+  const byd=function(d){return QUESTIONS.filter(function(q){return q.div===d;}).length;};
+  const liveList=DIVISIONS.filter(function(d){return READY_DIVS[d.id];}).map(function(d){return d.label;}).join(', ')||'none yet';
+  const live=DIVISIONS.filter(function(d){return READY_DIVS[d.id];}).length;
+  const perTest=PER_TEST.common+PER_TEST.division;
+  return `<h1 class="page-title">Overview</h1><p class="page-sub">Maritime English screening &mdash; audio-visual questions. Each test is 10 random Common + 10 from the seafarer's division. Pass mark ${PASS_MARK}%.</p>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="icon-wrap blue"><i class="fas fa-database"></i></div><div><div class="num">${total}</div><div class="label">Questions in bank</div></div></div>
+      <div class="stat-card"><div class="icon-wrap green"><i class="fas fa-video"></i></div><div><div class="num">${byd('common')}</div><div class="label">Common clips</div></div></div>
+      <div class="stat-card"><div class="icon-wrap amber"><i class="fas fa-user-tie"></i></div><div><div class="num">${byd('deck')}/${byd('engine')}/${byd('catering')}</div><div class="label">Deck / Engine / Catering</div></div></div>
+      <div class="stat-card"><div class="icon-wrap ${live?'green':'red'}"><i class="fas fa-circle-check"></i></div><div><div class="num">${live}/3</div><div class="label">Divisions live</div></div></div>
+    </div>
+    <div class="card">
+      <h2>How the test works</h2>
+      <p class="desc">Each question plays a short video clip; the four options are spoken in the clip. The seafarer picks Option-A to Option-D and may replay a clip up to ${MAX_REPLAYS} times. Pass mark ${PASS_MARK}% (${Math.ceil(perTest*PASS_MARK/100)} of ${perTest}).</p>
+      <div class="banner info" style="margin-top:14px"><i class="fas fa-circle-info"></i><div>Divisions live now: <b>${liveList}</b>. A division goes live when its 20 clips are bundled with the app.</div></div>
+    </div>`;
+}
+function renderCombinations(){
+  return `<h1 class="page-title">Combinations</h1><p class="page-sub">Build status for every rank &times; vessel assessment.</p>
+    <div class="card" style="padding:0;overflow:auto">
+    <table><thead><tr><th>Rank</th><th>Rank bank</th>${VESSELS.map(v=>`<th title="${esc(v)}">${esc(v.replace(/ .*/,''))}</th>`).join('')}</tr></thead>
+    <tbody>${RANKS.map(r=>{
+      const rb=bankCount('rank',r.id);
+      return `<tr><td><b>${esc(r.id)}</b><div class="muted" style="font-size:11px">${r.dept}</div></td>
+        <td>${rb?`<span class="pill ready">${rb} Q</span>`:'<span class="pill pending">&mdash;</span>'}</td>
+        ${VESSELS.map(v=>{const vb=bankCount('vessel',v);const ready=rb&&vb;return `<td>${ready?'<span class="pill ready">&#10003;</span>':(rb||vb)?'<span class="pill partial">&#9680;</span>':'<span class="pill pending">&middot;</span>'}</td>`;}).join('')}
+      </tr>`;}).join('')}</tbody></table></div>
+    <p class="hint">&#10003; both banks ready &middot; &#9680; one bank present &middot; &middot; neither yet. Common bank (${bankCount('common')} Q) applies to all.</p>`;
+}
+function renderBank(){
+  const f=state.filter;
+  let qs=QUESTIONS.slice();
+  if(f.bank!=='all')qs=qs.filter(q=>q.bank===f.bank);
+  if(f.rank!=='all')qs=qs.filter(q=>q.rank===f.rank);
+  if(f.vessel!=='all')qs=qs.filter(q=>q.vessel===f.vessel);
+  const notice=SCREENING_APPS_SCRIPT_URL?'':'<div class="banner warn" style="margin-bottom:14px"><i class="fas fa-triangle-exclamation"></i><div>The backend is not connected yet, so edits here are not saved. Deploy the screening Apps Script and set <code>SCREENING_APPS_SCRIPT_URL</code> to make changes persist.</div></div>';
+  return `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+      <div><h1 class="page-title">Question Bank</h1><p class="page-sub">${QUESTIONS.length} questions in effective bank &middot; showing ${qs.length}.</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-secondary" onclick="openBulkUpload()"><i class="fas fa-file-arrow-up"></i> Bulk upload</button>
+        <button class="btn btn-primary" onclick="openQuestionEditor()"><i class="fas fa-plus"></i> Add question</button>
+      </div>
+    </div>
+    ${notice}
+    <div class="filters">
+      <select onchange="setFilter('bank',this.value)"><option value="all"${f.bank==='all'?' selected':''}>All banks</option><option value="common"${f.bank==='common'?' selected':''}>Common</option><option value="rank"${f.bank==='rank'?' selected':''}>Rank-specific</option><option value="vessel"${f.bank==='vessel'?' selected':''}>Vessel-specific</option></select>
+      <select onchange="setFilter('rank',this.value)"><option value="all">All ranks</option>${RANKS.map(r=>`<option value="${esc(r.id)}"${f.rank===r.id?' selected':''}>${esc(r.id)}</option>`).join('')}</select>
+      <select onchange="setFilter('vessel',this.value)"><option value="all">All vessels</option>${VESSELS.map(v=>`<option value="${esc(v)}"${f.vessel===v?' selected':''}>${esc(v)}</option>`).join('')}</select>
+    </div>
+    ${qs.slice(0,60).map(q=>`<div class="qrow">
+      <div style="display:flex;justify-content:space-between;gap:10px"><div class="qh">${esc(q.q)}</div>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+          <button class="btn btn-secondary" style="padding:5px 9px" title="Edit" onclick="openQuestionEditor('${esc(q.id)}')"><i class="fas fa-pen"></i></button>
+          <button class="btn btn-secondary" style="padding:5px 9px" title="Delete" onclick="deleteQuestionAdmin('${esc(q.id)}')"><i class="fas fa-trash"></i></button>
+        </div></div>
+      ${q.options.map((o,oi)=>`<div class="qo ${oi===q.correct?'correct':''}">${esc(o)}</div>`).join('')}
+      <div class="qmeta"><span class="pill ${String(q.difficulty||'').toLowerCase()}">${esc(q.difficulty||'')}</span><span>${esc(q.id)}</span><span>${esc(q.topic||'')}</span>${q.rank?`<span>&middot; ${esc(q.rank)}</span>`:''}${q.vessel?`<span>&middot; ${esc(q.vessel)}</span>`:''}</div>
+    </div>`).join('')}
+    ${qs.length>60?`<p class="hint">Showing first 60 of ${qs.length}. Use filters to narrow.</p>`:''}`;
+}
+// ---- Admin question management (add / edit / delete / bulk) -----------------
+function upsertLocal(q){const i=QUESTIONS.findIndex(x=>x.id===q.id);if(i>=0)QUESTIONS[i]=q;else QUESTIONS.push(q);}
+function removeLocal(id){QUESTIONS=QUESTIONS.filter(x=>x.id!==id);}
+function closeModal(){$('modal').innerHTML='';}
+
+function openQuestionEditor(id){
+  const q=id?QUESTIONS.find(x=>x.id===id):null;
+  const d=q||{id:'',bank:'rank',rank:'',vessel:'',topic:'',q:'',options:['','','',''],correct:0,difficulty:'Intermediate',ref:'',explanation:''};
+  const diffs=['Basic','Intermediate','Advanced'];
+  $('modal').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">
+    <h2>${id?'Edit question':'Add question'}</h2>
+    <p style="color:var(--text2);font-size:13px;margin-bottom:16px">Single-best-answer MCQ. Mark the correct option with the radio on its left.</p>
+    <div class="grid2">
+      <div class="form-group"><label>Question ID</label><input id="qf_id" value="${esc(d.id)}" ${id?'readonly':''} placeholder="e.g. DECK-MASTER-041"></div>
+      <div class="form-group"><label>Bank</label><select id="qf_bank"><option value="common"${d.bank==='common'?' selected':''}>Common</option><option value="rank"${d.bank==='rank'?' selected':''}>Rank-specific</option><option value="vessel"${d.bank==='vessel'?' selected':''}>Vessel-specific</option></select></div>
+      <div class="form-group"><label>Rank (if rank bank)</label><select id="qf_rank"><option value="">&mdash;</option>${RANKS.map(r=>`<option value="${esc(r.id)}"${d.rank===r.id?' selected':''}>${esc(r.id)}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Vessel (if vessel bank)</label><select id="qf_vessel"><option value="">&mdash;</option>${VESSELS.map(v=>`<option value="${esc(v)}"${d.vessel===v?' selected':''}>${esc(v)}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Topic</label><input id="qf_topic" value="${esc(d.topic||'')}"></div>
+      <div class="form-group"><label>Difficulty</label><select id="qf_diff">${diffs.map(x=>`<option${d.difficulty===x?' selected':''}>${x}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Dept (ratings' Basic vessel Qs)</label><select id="qf_dept"><option value=""${!d.dept?' selected':''}>&mdash; (officer / n/a)</option>${['deck','engine','catering'].map(x=>`<option value="${x}"${d.dept===x?' selected':''}>${x}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-group"><label>Question</label><textarea id="qf_q">${esc(d.q)}</textarea></div>
+    <div class="form-group"><label>Options (select the correct one)</label>
+      ${[0,1,2,3].map(i=>`<div class="opt-edit"><input type="radio" name="qf_correct" value="${i}" ${d.correct===i?'checked':''}><span class="muted" style="width:12px">${'ABCD'[i]}</span><input type="text" id="qf_o${i}" value="${esc(d.options[i]||'')}" placeholder="Option ${'ABCD'[i]}"></div>`).join('')}
+    </div>
+    <div class="form-group"><label>Reference</label><input id="qf_ref" value="${esc(d.ref||'')}"></div>
+    <div class="form-group"><label>Explanation</label><textarea id="qf_expl">${esc(d.explanation||'')}</textarea></div>
+    <div class="modal-actions"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveQuestionForm()">Save question</button></div>
+  </div></div>`;
+}
+function saveQuestionForm(){
+  const id=$('qf_id').value.trim();
+  const bank=$('qf_bank').value, rank=$('qf_rank').value, vessel=$('qf_vessel').value;
+  const q=$('qf_q').value.trim();
+  const options=[0,1,2,3].map(i=>$('qf_o'+i).value.trim());
+  const sel=document.querySelector('input[name=qf_correct]:checked');
+  const correct=sel?Number(sel.value):-1;
+  if(!id||!q||options.some(o=>!o)||correct<0){alert('Fill the ID, question, all four options, and mark the correct one.');return;}
+  if(bank==='rank'&&!rank){alert('Choose the rank for a rank-specific question.');return;}
+  if(bank==='vessel'&&!vessel){alert('Choose the vessel for a vessel-specific question.');return;}
+  const obj={id,bank,rank:bank==='rank'?rank:'',vessel:bank==='vessel'?vessel:'',
+    dept:bank==='vessel'?$('qf_dept').value:'',
+    topic:$('qf_topic').value.trim(),subtopic:'',q,options,correct,
+    difficulty:$('qf_diff').value,ref:$('qf_ref').value.trim(),explanation:$('qf_expl').value.trim()};
+  apiCall('saveQuestion',{id,data:JSON.stringify(obj)}).catch(()=>{});
+  upsertLocal(obj); closeModal(); render();
+}
+function deleteQuestionAdmin(id){
+  if(!confirm('Delete question '+id+'? It will be removed from assessments.'))return;
+  apiCall('deleteQuestion',{id}).catch(()=>{});
+  removeLocal(id); render();
+}
+function openBulkUpload(){
+  $('modal').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">
+    <h2>Bulk upload questions</h2>
+    <p style="color:var(--text2);font-size:13px;margin-bottom:14px">Upload a question-bank file in the Seaverse template (.xlsx or .csv). Every sheet is read and rows are matched by column header, so the provided phase workbooks import directly.</p>
+    <div class="banner info"><i class="fas fa-circle-info"></i><div>Columns used: <b>Question ID</b>, <b>Rank</b> (or "Rank Applicability"; blank = common question), <b>Question</b>, <b>Option A&ndash;D</b>, <b>Correct Answer</b> (letter A&ndash;D), and optionally Topic, Difficulty, Explanation, Reference. A row whose Rank value matches a vessel type is filed as vessel-specific; for a rating-level vessel question set <b>Difficulty</b> to <b>Basic</b> and <b>Dept</b> to deck/engine/catering so it routes to that rating group. Existing IDs are overwritten.</div></div>
+    <div class="form-group" style="margin-top:14px"><label>Choose file</label><input type="file" accept=".xlsx,.xls,.csv" onchange="handleBulkFile(this)"></div>
+    <div class="modal-actions"><button class="btn btn-secondary" onclick="downloadTemplate()"><i class="fas fa-download"></i> CSV template</button><button class="btn btn-secondary" onclick="closeModal()">Close</button></div>
+  </div></div>`;
+}
+function downloadTemplate(){
+  const cols=['Question ID','Rank','Dept','Topic','Subtopic','Question','Option A','Option B','Option C','Option D','Correct Answer','Explanation','Difficulty','Reference'];
+  const sample=['VES-BAS-DCK-OILT-01','Oil Tanker','deck','Smoking and naked lights','','Sample question text?','Option A text','Option B text','Option C text','Option D text','A','Why A is correct','Basic','STCW / vessel SMS'];
+  const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  const csv=cols.map(q).join(',')+'\n'+sample.map(q).join(',')+'\n';
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='seaverse-screening-question-template.csv'; a.click(); URL.revokeObjectURL(a.href);
+}
+function parseWorkbook(wb){
+  const out=[], L='ABCD';
+  wb.SheetNames.forEach(name=>{
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,blankrows:false});
+    if(!rows.length) return;
+    const hdr=rows[0].map(h=>String(h==null?'':h).trim().toLowerCase());
+    const find=(...ns)=>{for(const n of ns){const i=hdr.indexOf(n);if(i>=0)return i;}for(const n of ns){const i=hdr.findIndex(h=>h.startsWith(n));if(i>=0)return i;}return -1;};
+    const ci={id:find('question id'),rank:find('rank','rank applicability'),dept:find('dept','department'),topic:find('topic'),sub:find('subtopic'),
+      q:find('question'),a:find('option a'),b:find('option b'),c:find('option c'),dd:find('option d'),
+      ans:find('correct answer'),expl:find('explanation'),diff:find('difficulty'),ref:find('reference / validation source','reference')};
+    if(ci.q<0||ci.a<0||ci.ans<0) return; // not a question sheet (Read Me, mappings, etc.)
+    for(let r=1;r<rows.length;r++){
+      const row=rows[r]||[]; const id=ci.id>=0?String(row[ci.id]||'').trim():'';
+      const qt=String(row[ci.q]||'').trim(); if(!id||!qt) continue;
+      const options=[row[ci.a],row[ci.b],row[ci.c],row[ci.dd]].map(x=>String(x==null?'':x).trim());
+      if(options.some(o=>!o)) continue;
+      const correct=L.indexOf(String(row[ci.ans]||'').trim().toUpperCase().charAt(0));
+      if(correct<0) continue;
+      const rankVal=ci.rank>=0?String(row[ci.rank]||'').trim():'';
+      let bank='common',rank='',vessel='';
+      if(RANKS.some(x=>x.id===rankVal)){bank='rank';rank=rankVal;}
+      else if(VESSELS.indexOf(rankVal)>=0){bank='vessel';vessel=rankVal;}
+      out.push({id,bank,rank,vessel,dept:(bank==='vessel'&&ci.dept>=0)?String(row[ci.dept]||'').trim().toLowerCase():'',
+        topic:ci.topic>=0?String(row[ci.topic]||'').trim():'',
+        subtopic:ci.sub>=0?String(row[ci.sub]||'').trim():'',q:qt,options,correct,
+        difficulty:ci.diff>=0?String(row[ci.diff]||'').trim():'',ref:ci.ref>=0?String(row[ci.ref]||'').trim():'',
+        explanation:ci.expl>=0?String(row[ci.expl]||'').trim():''});
+    }
+  });
+  return out;
+}
+function handleBulkFile(input){
+  const file=input.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    let objs=[];
+    try{objs=parseWorkbook(XLSX.read(ev.target.result,{type:'binary'}));}
+    catch(err){alert('Could not read the file: '+err.message);return;}
+    if(!objs.length){alert('No valid questions found. Check the file uses the question-template columns.');return;}
+    objs.forEach(upsertLocal);
+    apiPost('saveQuestions',{upserts:objs.map(o=>({id:o.id,data:JSON.stringify(o)}))}).catch(()=>{});
+    closeModal(); render();
+    alert('Imported '+objs.length+' question(s)'+(SCREENING_APPS_SCRIPT_URL?' and saved to the backend.':' — in this session only. Connect the backend to save them.'));
+  };
+  reader.readAsBinaryString(file);
+}
+
+function renderResults(){
+  if(!SCREENING_APPS_SCRIPT_URL) return `<h1 class="page-title">Results</h1><p class="page-sub">Candidate attempts.</p>
+    <div class="banner info"><i class="fas fa-circle-info"></i><div>The screening database is not connected yet. Set <code>SCREENING_APPS_SCRIPT_URL</code> once the backend Apps Script is deployed, and candidate results will appear here.</div></div>`;
+  const rows=state.results;
+  return `<h1 class="page-title">Results</h1><p class="page-sub">${rows.length} attempts from the screening database.</p>
+    <div class="card" style="padding:0;overflow:auto"><table>
+      <thead><tr><th>Candidate</th><th>ID</th><th>Rank</th><th>Vessel</th><th>Score</th><th>Result</th><th>Date</th></tr></thead>
+      <tbody>${rows.length?rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.empId||r.ppCdc||'')}</td><td>${esc(r.rank)}</td><td>${esc(r.vessel)}</td><td>${esc(r.score)}%</td><td><span class="pill ${String(r.result).toLowerCase()==='pass'?'ready':'pending'}">${esc(r.result)}</span></td><td>${esc(String(r.date||'').slice(0,10))}</td></tr>`).join(''):'<tr><td colspan="7" class="muted" style="padding:20px;text-align:center">No attempts yet.</td></tr>'}</tbody>
+    </table></div>`;
+}
+async function loadResults(){
+  try{const res=await apiCall('getResults');
+    if(res&&res.status==='unauthorized'){state.adminToken=null;render();return;}
+    if(res&&res.status==='ok'&&Array.isArray(res.results)){state.results=res.results;if(state.mode==='admin'&&state.view==='results')render();}
+  }catch(e){}
+}
+function renderAlerts(){
+  if(!SCREENING_APPS_SCRIPT_URL) return `<h1 class="page-title">Proctor Alerts</h1>
+    <div class="banner info"><i class="fas fa-circle-info"></i><div>Connect the backend to see proctoring alerts.</div></div>`;
+  const a=state.alerts||[];
+  return `<h1 class="page-title">Proctor Alerts</h1><p class="page-sub">${a.length} open alert(s). Snapshots are kept only until you clear the case, then erased.</p>
+    ${a.length?a.map(x=>`<div class="card" style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div><b>${esc(x.name||'(unknown)')}</b> &middot; ${esc(x.empId||x.docId||'')} ${x.rank?'&middot; '+esc(x.rank):''} ${x.vessel?'&middot; '+esc(x.vessel):''}</div>
+        <button class="btn btn-secondary" onclick="resolveAlert('${esc(x.alertId)}')"><i class="fas fa-check"></i> Clear &amp; erase pics</button>
+      </div>
+      <div class="banner warn" style="margin:10px 0"><i class="fas fa-triangle-exclamation"></i><div>${esc(x.reason||'')} &middot; ${esc(String(x.ts||'').slice(0,19).replace('T',' '))}</div></div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap">
+        <figure style="margin:0"><img src="${esc(x.baseline||'')}" alt="initial" style="width:200px;height:150px;object-fit:cover;border-radius:10px;border:1px solid var(--border)"><figcaption class="muted" style="text-align:center;font-size:12px">Initial snapshot</figcaption></figure>
+        <figure style="margin:0"><img src="${esc(x.shot||'')}" alt="flagged" style="width:200px;height:150px;object-fit:cover;border-radius:10px;border:2px solid var(--red)"><figcaption class="muted" style="text-align:center;font-size:12px">Flagged shot</figcaption></figure>
+      </div>
+    </div>`).join(''):'<div class="card muted" style="text-align:center;padding:24px">No open alerts.</div>'}`;
+}
+async function loadAlerts(){
+  try{const res=await apiCall('getAlerts');
+    if(res&&res.status==='unauthorized'){state.adminToken=null;render();return;}
+    if(res&&res.status==='ok'&&Array.isArray(res.alerts)){state.alerts=res.alerts;if(state.mode==='admin'&&state.view==='alerts')render();}
+  }catch(e){}
+}
+async function loadAccess(){
+  try{const res=await apiCall('listAccess');
+    if(res&&res.status==='unauthorized'){state.adminToken=null;render();return;}
+    if(res&&res.status==='ok'&&Array.isArray(res.access)){state.accessList=res.access;if(state.mode==='admin'&&state.view==='access')render();}
+  }catch(e){}
+}
+async function resolveAlert(id){
+  if(!confirm('Clear this case and permanently erase its snapshots?'))return;
+  state.alerts=(state.alerts||[]).filter(function(x){return x.alertId!==id;}); render();
+  try{await apiCall('resolveAlert',{alertId:id});}catch(e){}
+  loadAlerts();
+}
+
+// ---- access provisioning (admin) -------------------------------------------
+function renderAccess(){
+  const rows=state.accessList||[], now=Date.now();
+  const list=rows.length?rows.map(a=>{
+    const exp=Date.parse(a.validUntil), expired=!isNaN(exp)&&now>exp;
+    const left=Math.max(0,(a.allowed||0)-(a.used||0)), st=String(a.status||'').toLowerCase();
+    const badge=st!=='active'?'<span class="pill pending">disabled</span>':expired?'<span class="pill pending">expired</span>':left<=0?'<span class="pill pending">used up</span>':'<span class="pill ready">active</span>';
+    return `<tr>
+      <td><b>${esc(a.ppCdc||'')}</b>${a.empId?'<div class="muted" style="font-size:11px">'+esc(a.empId)+'</div>':''}</td>
+      <td>${esc(String(a.used||0))}/${esc(String(a.allowed||0))}</td>
+      <td>${esc(String(a.validUntil||'').slice(0,10))}</td>
+      <td>${badge}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-secondary" onclick="resetSeafarer('${esc(a.ppCdc)}')" title="Reset attempts used to 0"><i class="fas fa-rotate-left"></i></button>
+        ${st==='active'?`<button class="btn btn-secondary" onclick="setSeafarerStatus('${esc(a.ppCdc)}','disabled')" title="Disable"><i class="fas fa-ban"></i></button>`:`<button class="btn btn-secondary" onclick="setSeafarerStatus('${esc(a.ppCdc)}','active')" title="Enable"><i class="fas fa-check"></i></button>`}
+      </td></tr>`;}).join(''):'<tr><td colspan="5" class="muted" style="padding:16px;text-align:center">No seafarers provisioned yet.</td></tr>';
+  return `<h1 class="page-title">Access</h1><p class="page-sub">Provision seafarers for the screening test &mdash; each gets a set number of attempts, valid for a fixed period. Candidates sign in with their PP#/CDC# only.</p>
+    <div class="card" style="margin-bottom:16px">
+      <h2>Provision a seafarer</h2>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <div class="form-group" style="flex:1;min-width:180px;margin:0"><label>PP# / CDC#</label><input id="prov_pp" placeholder="Passport or CDC number"></div>
+        <div class="form-group" style="flex:1;min-width:150px;margin:0"><label>Employee ID <span class="muted">(optional)</span></label><input id="prov_emp" placeholder="If available"></div>
+        <div class="form-group" style="width:110px;margin:0"><label>Attempts</label><input id="prov_att" type="number" min="1" max="10" value="3"></div>
+        <div class="form-group" style="width:120px;margin:0"><label>Valid (days)</label><input id="prov_days" type="number" min="1" max="365" value="30"></div>
+        <button class="btn btn-primary" onclick="provisionSeafarer()"><i class="fas fa-user-plus"></i> Provision</button>
+      </div>
+      <p class="muted" style="margin-top:10px;font-size:12.5px">Re-provisioning an existing PP#/CDC# grants a fresh set of attempts and a new validity window.</p>
+    </div>
+    <div class="card" style="padding:0;overflow:auto"><table>
+      <thead><tr><th>PP# / CDC#</th><th>Attempts</th><th>Valid until</th><th>Status</th><th></th></tr></thead>
+      <tbody>${list}</tbody></table></div>`;
+}
+async function provisionSeafarer(){
+  const ppCdc=($('prov_pp').value||'').trim(), empId=($('prov_emp').value||'').trim();
+  const attempts=Number($('prov_att').value||0), validityDays=Number($('prov_days').value||0);
+  if(!ppCdc){alert('Enter the PP#/CDC#.');return;}
+  if(!(attempts>=1)){alert('Attempts must be at least 1.');return;}
+  if(!(validityDays>=1)){alert('Validity must be at least 1 day.');return;}
+  const res=await apiCall('provisionSeafarer',{ppCdc,empId,attempts,validityDays}).catch(()=>null);
+  if(res&&res.status==='unauthorized'){state.adminToken=null;render();return;}
+  if(!res||res.status!=='ok'){alert((res&&res.message)||'Could not save. Please try again.');return;}
+  $('prov_pp').value='';$('prov_emp').value='';
+  loadAccess();
+}
+async function resetSeafarer(ppCdc){
+  if(!confirm('Reset attempts used for '+ppCdc+' back to 0?'))return;
+  const res=await apiCall('resetAttempts',{ppCdc}).catch(()=>null);
+  if(res&&res.status==='unauthorized'){state.adminToken=null;render();return;}
+  loadAccess();
+}
+async function setSeafarerStatus(ppCdc,status){
+  const res=await apiCall('setStatus',{ppCdc,status}).catch(()=>null);
+  if(res&&res.status==='unauthorized'){state.adminToken=null;render();return;}
+  loadAccess();
+}
+// ---- admin management (super-admin only) -----------------------------------
+async function loadAdmins(){
+  try{const res=await apiCall('listAdmins');
+    if(res&&res.status==='unauthorized'){state.adminToken=null;state.adminRole='';render();return;}
+    if(res&&res.status==='ok'&&Array.isArray(res.admins)){state.adminsList=res.admins;if(state.mode==='admin'&&state.view==='admins')render();}
+  }catch(e){}
+}
+function renderAdmins(){
+  const rows=state.adminsList||[];
+  const list=rows.length?rows.map(a=>{
+    const me=String(a.adminId)===String(state.adminId);
+    const badge=a.role==='super'?'<span class="pill ready">super</span>':'<span class="pill pending">sub</span>';
+    return `<tr>
+      <td><b>${esc(a.adminId)}</b>${me?' <span class="muted" style="font-size:11px">(you)</span>':''}</td>
+      <td>${badge}</td>
+      <td style="white-space:nowrap">${me?'':`<button class="btn btn-secondary" onclick="deleteAdminUser('${esc(a.adminId)}')" title="Remove admin"><i class="fas fa-user-minus"></i> Remove</button>`}</td>
+    </tr>`;}).join(''):'<tr><td colspan="3" class="muted" style="padding:16px;text-align:center">No admins yet.</td></tr>';
+  return `<h1 class="page-title">Admins</h1><p class="page-sub">Add administrators and set their passwords. <b>Super</b> admins manage everyone; <b>sub</b> admins monitor and run the tests but cannot manage admins.</p>
+    <div class="card" style="margin-bottom:16px">
+      <h2>Add or update an admin</h2>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <div class="form-group" style="flex:1;min-width:150px;margin:0"><label>Admin ID</label><input id="adm_id" autocomplete="off" placeholder="e.g. jsmith"></div>
+        <div class="form-group" style="flex:1;min-width:150px;margin:0"><label>Password</label><input id="adm_pw" type="password" autocomplete="new-password" placeholder="Set a password"></div>
+        <div class="form-group" style="width:150px;margin:0"><label>Role</label><select id="adm_role"><option value="sub">Sub-admin</option><option value="super">Super-admin</option></select></div>
+        <button class="btn btn-primary" onclick="saveAdminUser()"><i class="fas fa-user-plus"></i> Save</button>
+      </div>
+      <p class="muted" style="margin-top:10px;font-size:12.5px">Using an existing Admin ID resets that admin's password and role.</p>
+    </div>
+    <div class="card" style="padding:0;overflow:auto"><table>
+      <thead><tr><th>Admin ID</th><th>Role</th><th></th></tr></thead>
+      <tbody>${list}</tbody></table></div>`;
+}
+async function saveAdminUser(){
+  const adminId=($('adm_id').value||'').trim(), password=$('adm_pw').value||'', role=$('adm_role').value||'sub';
+  if(!adminId||!password){alert('Enter an admin ID and a password.');return;}
+  const res=await apiPost('manageAdmin',{adminId,password,role}).catch(()=>null);
+  if(res&&res.status==='unauthorized'){state.adminToken=null;state.adminRole='';render();return;}
+  if(!res||res.status!=='ok'){alert((res&&res.message)||'Could not save. Please try again.');return;}
+  $('adm_id').value='';$('adm_pw').value='';
+  loadAdmins();
+}
+async function deleteAdminUser(adminId){
+  if(!confirm('Remove admin "'+adminId+'"? They will no longer be able to sign in.'))return;
+  const res=await apiPost('deleteAdmin',{adminId}).catch(()=>null);
+  if(res&&res.status==='unauthorized'){state.adminToken=null;state.adminRole='';render();return;}
+  if(!res||res.status!=='ok'){alert((res&&res.message)||'Could not remove the admin.');return;}
+  loadAdmins();
+}
+// ---- small setters ---------------------------------------------------------
+function setIdField(f){state.idField=f;render();}
+function setFilter(k,v){state.filter[k]=v;render();}
+function go(v){state.view=v;if(v==='alerts')loadAlerts();if(v==='results')loadResults();if(v==='access')loadAccess();render();}
+function setMode(m){
+  state.mode=m;
+  state.view=m==='admin'?'overview':'enrol';
+  $('modeCandidate').classList.toggle('active',m==='candidate');
+  $('modeAdmin').classList.toggle('active',m==='admin');
+  if(m==='admin'&&state.adminToken){loadResults();loadAlerts();loadAccess();}
+  render();
+}
+
+// ===========================================================================
+//  THEME  (Auto -> Light -> Dark; Auto follows the OS)
+// ===========================================================================
+function themeMode(){try{return localStorage.getItem('seaverse-theme')||'auto';}catch(e){return 'auto';}}
+function applyTheme(mode){
+  const html=document.documentElement;
+  if(mode==='light'||mode==='dark'){html.setAttribute('data-theme',mode);try{localStorage.setItem('seaverse-theme',mode);}catch(e){}}
+  else{html.removeAttribute('data-theme');try{localStorage.removeItem('seaverse-theme');}catch(e){}}
+  updateThemeIcon();
+}
+function toggleTheme(){const m=themeMode();applyTheme(m==='auto'?'light':m==='light'?'dark':'auto');}
+function updateThemeIcon(){
+  const btn=$('themeToggle');if(!btn)return;
+  const map={auto:['fa-circle-half-stroke','Auto'],light:['fa-sun','Light'],dark:['fa-moon','Dark']};
+  const [icon,label]=map[themeMode()];
+  btn.innerHTML='<i class="fas '+icon+'"></i><span>'+label+'</span>';
+  btn.title='Theme: '+label+' — click to change';
+}
+function initTheme(){const m=themeMode();if(m==='light'||m==='dark')document.documentElement.setAttribute('data-theme',m);updateThemeIcon();}
+
+// ===========================================================================
+//  LMS LAUNCH  (same handshake as the PJF engine)
+// ===========================================================================
+const LMS_ALLOWED_ANCESTORS = [];   // fill with the Seaverse LMS origin(s)
+function frameGuardOk(){
+  if(window.top===window.self)return true;
+  if(!LMS_ALLOWED_ANCESTORS.length)return true;
+  try{const anc=(location.ancestorOrigins&&location.ancestorOrigins.length)?location.ancestorOrigins[location.ancestorOrigins.length-1]:'';
+    const ref=document.referrer?new URL(document.referrer).origin:'';
+    return LMS_ALLOWED_ANCESTORS.indexOf(anc||ref)!==-1;}catch(e){return false;}
+}
+function checkUrlParams(){
+  const p=new URLSearchParams(window.location.search);
+  if(p.get('role')==='seafarer'){state.seafarerOnly=true;state.idField='docId';}   // standalone seafarer link: PP#/CDC# login, admin toggle hidden by init()
+  const lang=p.get('lang'); if(lang==='id'||lang==='en')state.lang=lang;
+  state.platform=p.get('platform')==='mobile'?'mobile':'web';
+  const empId=(p.get('empid')||'').trim();
+  const pp=(p.get('pp')||p.get('docid')||'').trim();
+  const isLms=p.get('source')==='lms'||!!empId||!!pp;
+  if(isLms&&(empId||pp)){
+    state.seafarerOnly=true;
+    state.lmsLaunch={name:(p.get('name')||'').trim(),empId,docId:pp,
+      rank:(p.get('rank')||'').trim(),vessel:(p.get('vessel')||'').trim()};
+  }
+}
+function startLmsLaunch(){
+  const L=state.lmsLaunch;
+  state.idField=L.empId?'empId':'docId';
+  state.idValue=L.empId||L.docId;
+  if(L.name&&L.rank&&L.vessel&&VESSELS.includes(L.vessel)&&RANKS.some(r=>r.id===L.rank)){
+    state.candidate={empId:L.empId||'',docId:L.docId||'',name:L.name,rank:L.rank,vessel:L.vessel};
+    apiCall('register',{empId:L.empId||'',docId:L.docId||'',name:L.name,rank:L.rank,vessel:L.vessel}).catch(()=>{});
+    beginTest(); return;
+  }
+  state.view='enrol'; render();
+}
+
+// ===========================================================================
+//  RENDER
+// ===========================================================================
+function render(){
+  const root=$('root');
+  if(state.mode==='admin'){root.innerHTML=renderAdmin();return;}
+  if(state.view==='assess'){root.innerHTML=renderAssess();playClipAuto();}
+  else if(state.view==='consent'){root.innerHTML=renderConsent();startCameraPreview();}
+  else if(state.view==='result')root.innerHTML=renderResult();
+  else if(state.view==='returning')root.innerHTML=renderReturning();
+  else if(state.view==='register')root.innerHTML=renderRegister();
+  else root.innerHTML=renderEnrol();
+}
+function init(){
+  initTheme();
+  checkUrlParams();
+  document.addEventListener('visibilitychange',onAway);
+  window.addEventListener('blur',onAway);
+  if(!frameGuardOk()){document.body.innerHTML='<div style="font-family:sans-serif;padding:48px;text-align:center;color:#334155">This assessment can only be opened from the Seaverse LMS.</div>';return;}
+  if(state.seafarerOnly){$('modeToggle').style.display='none';}
+  if(state.mode!=='admin' && resumeAttempt()){loadQuestions();selfCheck();return;}  // timed attempt in progress -> resume, or auto-submit if its deadline passed
+  render();
+  if(state.lmsLaunch)startLmsLaunch();
+  loadQuestions();        // pull admin edits/additions from the backend (if connected)
+  selfCheck();
+}
+// self-check: tiered composition + option-shuffle integrity (dev assert, console only)
+function selfCheck(){
+  try{
+    const c=tierComp('Master');            // senior tier
+    const a=buildAssessment('Master','Oil Tanker');
+    const expect=Math.min(c.common,bankCount('common'))+Math.min(c.rank,bankCount('rank','Master'))+Math.min(c.vessel,bankCount('vessel','Oil Tanker'));
+    console.assert(a.length===expect,'composition count',a.length,expect);
+    console.assert(a.every(q=>q.correct>=0&&q.correct<4&&q.options.length===4&&q.options[q.correct]!=null),'option integrity');
+    console.assert(tierComp('Bosun').total===25&&tierComp('Second Officer').total===30&&tierComp('Master').total===40,'tier sizes');
+  }catch(e){console.error('selfCheck',e);}
+}
+init();
+</script>
+</body>
+</html>
