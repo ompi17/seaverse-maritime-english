@@ -114,6 +114,8 @@ tbody td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:
 .opt.selected{border-color:var(--accent);background:rgba(37,99,235,.08);}
 .opt .mark{width:22px;height:22px;border:2px solid var(--border);border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:1px;}
 .opt.selected .mark{border-color:var(--accent);background:var(--accent);color:#fff;}
+.opts-av{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:640px;margin:14px auto 0;}
+@media(max-width:560px){.opts-av{grid-template-columns:repeat(2,1fr);}}
 .assess-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0;}
 
 .score-ring{width:150px;height:150px;margin:0 auto 18px;position:relative;}
@@ -610,17 +612,16 @@ function renderConsent(){
   const built=!!state.assessment;
   const n=built?state.assessment.length:(PER_TEST.common+PER_TEST.division);
   const mins=state.pendingResume?Math.max(1,Math.ceil(timeLeftMs()/60000)):n*2;
-  const divRadios=DIVISIONS.map(function(d){
-    const ready=!!READY_DIVS[d.id], sel=state.candidate&&state.candidate.div===d.id;
-    return `<button class="${sel?'active':''}" ${ready?'':'disabled'} title="${ready?'':'Clips for this division are being prepared'}" onclick="selectDivision('${d.id}')">${esc(d.label)}${ready?'':' — soon'}</button>`;
-  }).join('');
+  const dept=rankDept(state.candidate.rank);                 // division follows the candidate's rank — no manual pick
+  const divObj=DIVISIONS.find(function(x){return x.id===dept;});
+  const divLabel=divObj?divObj.label:dept;
   return `<div class="centered"><div class="panel wide">
     <div class="login-logo">seaverse</div>
     <div class="login-tag">Before you begin</div>
     <div class="card">
       <h2><i class="fas fa-shield-halved"></i> Test conditions</h2>
-      <p class="desc">${state.pendingResume?'Resuming your test already in progress.':'This Maritime English test has '+n+' questions &mdash; 10 common and 10 for your division. Each question plays a short video clip; the four options are spoken in the clip.'} Please choose your division and accept the conditions.</p>
-      ${state.pendingResume?'':`<div class="form-group"><label>Your division</label><div class="radio-row">${divRadios}</div></div>`}
+      <p class="desc">${state.pendingResume?'Resuming your test already in progress.':'This Maritime English test has '+n+' questions &mdash; 10 common and 10 for your division. Each question plays a short video clip; the four options are spoken in the clip.'} Please review and accept the conditions.</p>
+      ${state.pendingResume?'':`<div class="form-group"><label>Your division</label><div style="font-weight:700;font-size:15px">${esc(divLabel)}${built?'':' — assessment coming soon'}</div></div>`}
       <ul style="line-height:1.85;padding-left:20px;margin:14px 0">
         <li><b>Time bound &mdash; ${mins} minute(s).</b> The countdown shows in the <b>top-right corner</b> and the test auto-submits when it reaches zero.</li>
         <li><b>Watch and listen.</b> Each clip plays once; you may replay a clip up to ${MAX_REPLAYS} times, then choose Option-A to Option-D.</li>
@@ -636,16 +637,9 @@ function renderConsent(){
         <button class="btn btn-primary btn-lg" ${built?'':'disabled'} onclick="acceptConsent()">Accept and proceed to test</button>
         <button class="btn btn-secondary btn-lg" onclick="resetCandidate()">Cancel</button>
       </div>
-      ${built?'':'<p class="muted" style="font-size:12.5px;margin-top:8px">Choose your division above to enable the test.</p>'}
+      ${built?'':`<p class="muted" style="font-size:12.5px;margin-top:8px">The Maritime English assessment for <b>${esc(divLabel)}</b> isn't available yet &mdash; the clips for this division are being prepared. Please check back soon.</p>`}
     </div>
   </div></div>`;
-}
-function selectDivision(d){
-  if(!READY_DIVS[d])return;
-  state.candidate.div=d;
-  state.assessment=buildAssessment(d);
-  state.current=0; state.answers={}; state.plays={};
-  render();
 }
 function renderAssess(){
   const a=state.assessment, i=state.current, q=a[i], c=state.candidate;
@@ -664,12 +658,11 @@ function renderAssess(){
     <div class="assess-body"><div class="q-wrap">
       <div class="q-tag"><span>${q.sect==='common'?'Common':'Your division'}</span><span>&middot; Watch the clip, then choose an option</span></div>
       <video id="qclip" src="${esc(CLIPS_BASE+q.clip)}" playsinline controls controlsList="nodownload noplaybackrate" disablepictureinpicture style="width:100%;max-width:640px;border-radius:12px;background:#000;display:block;margin:0 auto"></video>
-      ${q.q?`<div class="q-text" style="text-align:center;margin-top:14px">${esc(q.q)}</div>`:''}
       <div style="display:flex;justify-content:center;margin:12px 0">
         <button id="replayBtn" class="btn btn-secondary" ${left<=0?'disabled':''} onclick="replayClip()"><i class="fas fa-rotate-left"></i> Replay clip (<span id="replayLeft">${left}</span> left)</button>
       </div>
-      <div class="opts-av" style="display:grid;gap:10px;max-width:640px;margin:0 auto">
-        ${['A','B','C','D'].map(L=>`<div class="opt ${state.answers[i]===L?'selected':''}" onclick="pickAnswer('${L}')"><div class="mark">${L}</div><div>Option-${L}</div></div>`).join('')}
+      <div class="opts-av">
+        ${['A','B','C','D'].map(L=>`<div class="opt ${state.answers[i]===L?'selected':''}" onclick="pickAnswer('${L}')" style="flex-direction:column;align-items:center;gap:5px;padding:10px 6px;margin-bottom:0;text-align:center;font-size:13px"><div class="mark">${L}</div><div>Option-${L}</div></div>`).join('')}
       </div>
     </div></div>
     <div class="assess-nav">
