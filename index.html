@@ -606,6 +606,7 @@ function onAway(){
     alert('Your test has been invalidated because you left the test screen more than once.');
   }else{
     alert('Warning: do not leave the test screen. If you leave again, your test will be invalidated.');
+    lastAway=Date.now();   // alert() blocks event delivery; ignore the paired visibilitychange/blur fired on dismissal
   }
 }
 function renderConsent(){
