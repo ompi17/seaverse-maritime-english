@@ -219,7 +219,7 @@ const PER_TEST = {common:10, division:10};           // 10 random Common + 10 ra
 const CLIPS_BASE = 'clips/';                               // '' = clips beside the html (local); 'clips/' once bundled in the repo
 const MAX_REPLAYS = 2;                               // replays allowed per clip before answering
 const DIVISIONS = [{id:'deck',label:'Deck (Navigation)'},{id:'engine',label:'Engine'},{id:'catering',label:'Catering'}];
-const READY_DIVS = {deck:1};                         // shortcut: only divisions whose clips are bundled; add engine/catering when rendered
+const READY_DIVS = {deck:1, engine:1, catering:1};   // divisions whose clips are bundled and live
 const VESSELS = ['Oil Tanker','Chemical Tanker','Product Tanker','LNG Carrier','LPG Carrier','Container Vessel','Bulk Carrier','General Cargo Vessel','Heavy Lift Vessel','Offshore Supply Vessel (PSV)','AHTS'];
 
 // Question bank (common + rank + vessel). Grows as banks are added.
