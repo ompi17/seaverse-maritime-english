@@ -498,6 +498,8 @@ async function startCameraPreview(){   // show the live feed on the consent page
   if(!ok){const n=document.getElementById('camNote');if(n){n.innerHTML='<i class="fas fa-triangle-exclamation"></i> Camera not available. Please allow camera access, then tap “Accept and proceed”.';n.style.color='var(--red)';}}
 }
 const FACE_MATCH_THRESHOLD=0.6;   // face-api euclidean distance; >this means a different face (0.6 is the usual same-person cutoff)
+function faceOpts(){return new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:0.4});}  // match the 320px frame; slightly more sensitive so a clear face is not missed
+const sleep=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
 let faceReady=null;
 function loadFace(){
   if(faceReady)return faceReady;
@@ -539,10 +541,17 @@ function startProctoring(){
   scheduleSnapshots();
 }
 async function captureBaseline(){
-  const cv=grabFrame(); if(!cv)return;
-  state.baselineImg=cv.toDataURL('image/jpeg',0.5);
-  if(!(await loadFace()))return;
-  let faces=[]; try{faces=await faceapi.detectAllFaces(cv,new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptors();}catch(e){}
+  if(!(await loadFace())){const cv=grabFrame(); if(cv)state.baselineImg=cv.toDataURL('image/jpeg',0.5); return;}  // model unavailable -> keep an image, skip matching
+  let faces=[];
+  for(let i=0;i<6;i++){                                      // camera warm-up / transient miss: retry (~3s) before concluding no face
+    const cv=grabFrame();
+    if(cv){
+      state.baselineImg=cv.toDataURL('image/jpeg',0.5);
+      try{faces=await faceapi.detectAllFaces(cv,faceOpts()).withFaceLandmarks().withFaceDescriptors();}catch(e){faces=[];}
+      if(faces.length===1)break;
+    }
+    await sleep(500);
+  }
   state.baselineDesc=faces.length?faces[0].descriptor:null;
   if(faces.length!==1){                                      // the initial snapshot must show exactly one person, or later solo shots match the wrong reference
     const c=state.candidate||{};
@@ -576,7 +585,7 @@ async function auditShot(){
   const cv=grabFrame(); if(!cv)return;
   if(!(await loadFace()))return;                            // model unavailable -> skip matching (fails open; the test still runs)
   if(!state.baselineImg)state.baselineImg=cv.toDataURL('image/jpeg',0.5);
-  let faces=[]; try{faces=await faceapi.detectAllFaces(cv,new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptors();}catch(e){}
+  let faces=[]; try{faces=await faceapi.detectAllFaces(cv,faceOpts()).withFaceLandmarks().withFaceDescriptors();}catch(e){}
   if(!state.baselineDesc){ if(faces[0])state.baselineDesc=faces[0].descriptor; return; }   // baseline face not set yet -> seed it, compare next time
   let reason='';
   if(!faces.length) reason='No face visible in the frame';
