@@ -370,7 +370,7 @@ async function lookupId(){
 }
 function renderReturning(){
   const c=state.candidate, past=state.pastResults||[];
-  const rows=past.length?past.map(r=>`<tr><td>${esc(r.vessel||c.vessel||'')}</td><td>${esc(r.score)}%</td><td><span class="pill ${String(r.result).toLowerCase()==='pass'?'ready':'pending'}">${esc(r.result)}</span></td><td>${esc(String(r.date||'').slice(0,10))}</td></tr>`).join(''):'<tr><td colspan="4" class="muted" style="padding:14px;text-align:center">No previous attempts on record.</td></tr>';
+  const rows=past.length?past.map(r=>`<tr><td>${esc(r.vessel||c.vessel||'')}</td><td>${esc(r.score)}%</td><td><span class="pill ${String(r.result).toLowerCase()==='pass'?'ready':'pending'}">${esc(r.result)}</span></td><td>${r.date?esc(r.date)+' (utc)':''}</td></tr>`).join(''):'<tr><td colspan="4" class="muted" style="padding:14px;text-align:center">No previous attempts on record.</td></tr>';
   return `<div class="centered"><div class="panel wide">
     <div class="login-logo">seaverse</div>
     <div class="login-tag">Maritime English Assessment</div>
@@ -981,7 +981,7 @@ function renderResults(){
   return `<h1 class="page-title">Results</h1><p class="page-sub">${rows.length} attempts from the screening database.</p>
     <div class="card" style="padding:0;overflow:auto"><table>
       <thead><tr><th>Candidate</th><th>ID</th><th>Rank</th><th>Vessel</th><th>Score</th><th>Result</th><th>Date</th></tr></thead>
-      <tbody>${rows.length?rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.empId||r.ppCdc||'')}</td><td>${esc(r.rank)}</td><td>${esc(r.vessel)}</td><td>${esc(r.score)}%</td><td><span class="pill ${String(r.result).toLowerCase()==='pass'?'ready':'pending'}">${esc(r.result)}</span></td><td>${esc(String(r.date||'').slice(0,10))}</td></tr>`).join(''):'<tr><td colspan="7" class="muted" style="padding:20px;text-align:center">No attempts yet.</td></tr>'}</tbody>
+      <tbody>${rows.length?rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.empId||r.ppCdc||'')}</td><td>${esc(r.rank)}</td><td>${esc(r.vessel)}</td><td>${esc(r.score)}%</td><td><span class="pill ${String(r.result).toLowerCase()==='pass'?'ready':'pending'}">${esc(r.result)}</span></td><td>${r.date?esc(r.date)+' (utc)':''}</td></tr>`).join(''):'<tr><td colspan="7" class="muted" style="padding:20px;text-align:center">No attempts yet.</td></tr>'}</tbody>
     </table></div>`;
 }
 async function loadResults(){
@@ -1000,7 +1000,7 @@ function renderAlerts(){
         <div><b>${esc(x.name||'(unknown)')}</b> &middot; ${esc(x.empId||x.docId||'')} ${x.rank?'&middot; '+esc(x.rank):''} ${x.vessel?'&middot; '+esc(x.vessel):''}</div>
         <button class="btn btn-secondary" onclick="resolveAlert('${esc(x.alertId)}')"><i class="fas fa-check"></i> Clear &amp; erase pics</button>
       </div>
-      <div class="banner warn" style="margin:10px 0"><i class="fas fa-triangle-exclamation"></i><div>${esc(x.reason||'')} &middot; ${esc(String(x.ts||'').slice(0,19).replace('T',' '))}</div></div>
+      <div class="banner warn" style="margin:10px 0"><i class="fas fa-triangle-exclamation"></i><div>${esc(x.reason||'')} &middot; ${x.ts?esc(x.ts)+' (utc)':''}</div></div>
       <div style="display:flex;gap:14px;flex-wrap:wrap">
         <figure style="margin:0"><img src="${esc(x.baseline||'')}" alt="initial" style="width:200px;height:150px;object-fit:cover;border-radius:10px;border:1px solid var(--border)"><figcaption class="muted" style="text-align:center;font-size:12px">Initial snapshot</figcaption></figure>
         <figure style="margin:0"><img src="${esc(x.shot||'')}" alt="flagged" style="width:200px;height:150px;object-fit:cover;border-radius:10px;border:2px solid var(--red)"><figcaption class="muted" style="text-align:center;font-size:12px">Flagged shot</figcaption></figure>
