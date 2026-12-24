@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Seaverse Maritime English</title>
+<title>Maritime English Test</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -115,7 +115,9 @@ tbody td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:
 .opt .mark{width:22px;height:22px;border:2px solid var(--border);border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:1px;}
 .opt.selected .mark{border-color:var(--accent);background:var(--accent);color:#fff;}
 .opts-av{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:640px;margin:14px auto 0;}
-@media(max-width:560px){.opts-av{grid-template-columns:repeat(2,1fr);}}
+.opts-av .opt{justify-content:center;align-items:center;gap:0;padding:12px 6px;margin-bottom:0;text-align:center;white-space:nowrap;font-size:14px;}
+@media(max-width:560px){.opts-av{gap:5px;}.opts-av .opt{padding:10px 2px;font-size:12px;}}
+@media(max-width:380px){.opts-av .opt{font-size:10.5px;padding:9px 1px;}}
 .assess-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0;}
 
 .score-ring{width:150px;height:150px;margin:0 auto 18px;position:relative;}
@@ -153,7 +155,7 @@ tbody td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:
 <body>
 
 <div class="header">
-  <div class="logo"><span class="brand">seaverse</span><span class="sub">Maritime English</span></div>
+  <div class="logo"><span class="brand">seaverse</span></div>
   <div class="right">
     <button onclick="toggleTheme()" id="themeToggle" class="theme-btn" title="Theme"><i class="fas fa-circle-half-stroke"></i><span>Auto</span></button>
     <div class="mode-toggle" id="modeToggle">
@@ -316,8 +318,7 @@ const ID_HINTS={
 function renderEnrol(){
   const idLabel=state.idField==='empId'?'Employee ID':'PP# / CDC#';
   return `<div class="centered"><div class="panel">
-    <div class="login-logo">seaverse</div>
-    <div class="login-tag">Maritime English Assessment</div>
+    <div class="login-logo" style="margin-bottom:22px">Maritime English Test</div>
     <div class="card">
       <h2>Enrol</h2>
       <p class="desc">Enter your ID to begin. If you have taken a screening test before, we'll show your record first.</p>
@@ -372,8 +373,7 @@ function renderReturning(){
   const c=state.candidate, past=state.pastResults||[];
   const rows=past.length?past.map(r=>`<tr><td>${esc(r.vessel||c.vessel||'')}</td><td>${esc(r.score)}%</td><td><span class="pill ${String(r.result).toLowerCase()==='pass'?'ready':'pending'}">${esc(r.result)}</span></td><td>${r.date?esc(r.date)+' (utc)':''}</td></tr>`).join(''):'<tr><td colspan="4" class="muted" style="padding:14px;text-align:center">No previous attempts on record.</td></tr>';
   return `<div class="centered"><div class="panel wide">
-    <div class="login-logo">seaverse</div>
-    <div class="login-tag">Maritime English Assessment</div>
+    <div class="login-logo" style="margin-bottom:22px">Maritime English Test</div>
     <div class="card">
       <h2>Welcome back, ${esc(c.name||'candidate')}</h2>
       <p class="desc">${esc(c.rank||'')}${c.rank&&c.vessel?' &middot; ':''}${esc(c.vessel||'')}</p>
@@ -390,8 +390,7 @@ function renderReturning(){
 function renderRegister(){
   const c=state.candidate, idShown=c.empId||c.docId;
   return `<div class="centered"><div class="panel">
-    <div class="login-logo">seaverse</div>
-    <div class="login-tag">Maritime English Assessment</div>
+    <div class="login-logo" style="margin-bottom:22px">Maritime English Test</div>
     <div class="card">
       <h2>Your details</h2>
       <p class="desc">No record found for <b>${esc(idShown)}</b>. Provide your details to begin.</p>
@@ -626,7 +625,7 @@ function renderConsent(){
   const divObj=DIVISIONS.find(function(x){return x.id===dept;});
   const divLabel=divObj?divObj.label:dept;
   return `<div class="centered"><div class="panel wide">
-    <div class="login-logo">seaverse</div>
+    <div class="login-logo">Maritime English Test</div>
     <div class="login-tag">Before you begin</div>
     <div class="card">
       <h2><i class="fas fa-shield-halved"></i> Test conditions</h2>
@@ -672,7 +671,7 @@ function renderAssess(){
         <button id="replayBtn" class="btn btn-secondary" ${left<=0?'disabled':''} onclick="replayClip()"><i class="fas fa-rotate-left"></i> Replay clip (<span id="replayLeft">${left}</span> left)</button>
       </div>
       <div class="opts-av">
-        ${['A','B','C','D'].map(L=>`<div class="opt ${state.answers[i]===L?'selected':''}" onclick="pickAnswer('${L}')" style="flex-direction:column;align-items:center;gap:5px;padding:10px 6px;margin-bottom:0;text-align:center;font-size:13px"><div class="mark">${L}</div><div>Option-${L}</div></div>`).join('')}
+        ${['A','B','C','D'].map(L=>`<div class="opt ${state.answers[i]===L?'selected':''}" onclick="pickAnswer('${L}')">Option ${L}</div>`).join('')}
       </div>
     </div></div>
     <div class="assess-nav">
@@ -782,8 +781,8 @@ function renderAdminView(v){
 }
 function renderAdminLogin(){
   return `<div class="centered"><div class="panel">
-    <div class="login-logo">seaverse</div>
-    <div class="login-tag">Maritime English Admin</div>
+    <div class="login-logo">Maritime English Test</div>
+    <div class="login-tag">Admin sign-in</div>
     <div class="card">
       <h2>Admin sign in</h2>
       <p class="desc">Enter your administrator credentials to manage access, questions, results and proctoring.</p>
